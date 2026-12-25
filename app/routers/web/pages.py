@@ -124,12 +124,12 @@ APP_PAGES = [
     ("/routines/", "pages/routines.html", "routines"),
     ("/review/", "pages/review.html", "diary"),
     ("/reset/", "pages/reset.html", "today"),
-    ("/universities/", "pages/universities.html", "study"),
-    ("/schedule/bag/", "pages/bag.html", "study"),
-    ("/terms/", "pages/terms.html", "study"),
-    ("/languages/", "pages/languages.html", "study"),
-    ("/writing/", "pages/writing.html", "study"),
-    ("/letters/", "pages/letters.html", "diary"),
+    ("/universities/", "pages/universities.html", "universities"),
+    ("/schedule/bag/", "pages/bag.html", "bag"),
+    ("/terms/", "pages/terms.html", "terms"),
+    ("/languages/", "pages/languages.html", "languages"),
+    ("/writing/", "pages/writing.html", "writing"),
+    ("/letters/", "pages/letters.html", "letters"),
 ]
 
 

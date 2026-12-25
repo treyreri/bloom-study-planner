@@ -1,13 +1,12 @@
-"""Writing with prompts (spec §3.13) and Future Me letters (spec §3.18, §4).
+"""Writing with prompts (spec §3.13).
 
 A Prompt with no owner belongs to the shared editorial set; own prompts have owner_id.
 A writing entry keeps a copy of its prompt, so later edits of the set do not change it.
-A letter's unlock moment is fixed in UTC when it is sealed (midnight of open_date in its zone).
 """
 
 import datetime as dt
 
-from sqlalchemy import CheckConstraint, Date, DateTime, ForeignKey, Integer, String, Text, func
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Integer, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
@@ -69,22 +68,3 @@ class WritingEntry(Base):
     )
 
     language: Mapped[Language] = relationship()
-
-
-class Letter(Base):
-    """Never shown in the admin; the text is returned only for a draft or an opened letter."""
-
-    __tablename__ = "letters"
-
-    id: Mapped[int] = mapped_column(primary_key=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
-    envelope_title: Mapped[str] = mapped_column(String(200))
-    body: Mapped[str] = mapped_column(Text, default="", server_default="")
-    open_date: Mapped[dt.date] = mapped_column(Date)
-    timezone: Mapped[str] = mapped_column(String(64))
-    unlock_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
-    sealed_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
-    opened_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
-    created_at: Mapped[dt.datetime] = mapped_column(
-        DateTime(timezone=True), server_default=func.now()
-    )

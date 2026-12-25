@@ -140,7 +140,13 @@
     "routines": "Routines",
     "extra": "More sections",
     "reset": "Gentle Reset",
-    "review": "Week review"
+    "review": "Week review",
+    "universities": "Universities",
+    "terms": "Terms",
+    "languages": "Languages",
+    "writing": "Writing",
+    "bag": "What to bring",
+    "letters": "Future Me"
   },
   "home": {
     "title": "A cute study planner",
@@ -537,7 +543,13 @@
     "account": "Account",
     "username": "Username",
     "email": "Email",
-    "memberSince": "Member since"
+    "memberSince": "Member since",
+    "passwordTitle": "Change password",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "newPassword2": "Repeat the new password",
+    "changePassword": "Change password",
+    "passwordChanged": "Password changed"
   },
   "notifications": {
     "bell": "Notifications",
@@ -669,7 +681,8 @@
     "Сначала запечатайте письмо.": "Seal the letter first.",
     "Письмо уже запечатано.": "The letter is already sealed.",
     "Напишите текст письма перед тем, как запечатать.": "Write the letter before sealing it.",
-    "Дата открытия должна быть позже сегодняшнего дня.": "The opening date must be after today."
+    "Дата открытия должна быть позже сегодняшнего дня.": "The opening date must be after today.",
+    "Текущий пароль указан неверно.": "The current password is wrong."
   },
   "serverErrorPatterns": [
     [
@@ -903,7 +916,8 @@
     "delete": "Delete routine “{{title}}”",
     "empty": "No routines yet. You can start with a morning one.",
     "titleRequired": "Enter a routine title.",
-    "created": "Routine created"
+    "created": "Routine created",
+    "titlePlaceholder": "Morning routine"
   },
   "review": {
     "title": "Week review",

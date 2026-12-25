@@ -1,6 +1,6 @@
 // Study (/study/): subjects, deadlines with countdown, weekly schedule (port of the old Study.jsx).
 import { api } from './api.js';
-import { busy, confirmButton, el, empty, failed, formValues, formatDate, icon, t, toast, today } from './ui.js';
+import { busy, confirmButton, el, empty, failed, formValues, formatDate, icon, t, toast, today, scrollBehavior } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
 let subjects = [];
@@ -51,7 +51,7 @@ function editableForm(form, { endpoint, toValues, fill, afterSave }) {
     fill(form.elements, item);
     submit.textContent = t('common.save');
     cancel.hidden = false;
-    form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    form.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
     form.querySelector('input').focus();
   };
 }

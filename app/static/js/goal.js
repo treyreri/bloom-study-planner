@@ -1,6 +1,6 @@
 // One goal: the garden path of milestones (done = flower in bloom), tasks of a milestone.
 import { api } from './api.js';
-import { busy, confirmButton, el, empty, failed, formValues, formatDate, heartButton, iso, sprite, t, today, toast } from './ui.js';
+import { busy, confirmButton, el, empty, failed, formValues, formatDate, heartButton, iso, sprite, t, today, toast, scrollBehavior } from './ui.js';
 import { progressBar, valuesText } from './goals.js';
 
 const $ = (id) => document.getElementById(id);
@@ -115,7 +115,7 @@ $('goal-values').addEventListener('submit', (event) => {
     load();
   });
 });
-$('add-first-ms').addEventListener('click', () => { $('ms-title').focus(); $('ms-title').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+$('add-first-ms').addEventListener('click', () => { $('ms-title').focus(); $('ms-title').scrollIntoView({ behavior: scrollBehavior(), block: 'center' }); });
 $('goal-delete-slot').replaceWith(confirmButton({ class: 'btn ghost' }, t('goals.delete'), async () => {
   await api(`goals/${goalId}`, { method: 'DELETE' });
   location.href = '/goals/';

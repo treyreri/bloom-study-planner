@@ -1,7 +1,7 @@
 {# Pixel-art helpers. icon(): original 24×24 icons; sprite(): symbols from the generated sprite sheets. #}
 
 {% macro icon(name, label="", cls="") -%}
-<img class="pixel {{ cls }}" data-pixel="{{ name }}" src="/static/img/pixel-icons/{{ name }}.svg" alt="{{ label }}" width="24" height="24" draggable="false">
+<img class="pixel {{ cls }}" data-pixel="{{ name }}" src="/static/img/pixel-icons/{{ name }}.svg" alt="{{ label }}" width="24" height="24" draggable="false"{% if not label %} aria-hidden="true"{% endif %}>
 {%- endmacro %}
 
 {% macro pixel(name, size=48, label="") -%}
@@ -13,7 +13,7 @@
 {%- endmacro %}
 
 {% macro empty(text, sprite="penguin") -%}
-<div class="empty-state">{{ pixel(sprite, 72) }}<p>{{ text }}</p></div>
+<div class="empty-state">{{ pixel(sprite, 64) }}<p>{{ text }}</p></div>
 {%- endmacro %}
 
 {% macro month_picker() -%}

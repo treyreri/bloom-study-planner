@@ -1,23 +1,20 @@
 # Deploying Mooni
 
-The app needs one web process (Uvicorn) and one PostgreSQL 19 database. Three ways are described:
-a VPS with Docker and Caddy (recommended), Render and Railway.
+Mooni runs on a VPS (Ubuntu) with Docker Compose: the app (Uvicorn), PostgreSQL 19 and Caddy, which
+gets and renews the HTTPS certificate on its own (spec v5.1 §7).
 
 ## Environment variables
 
 | Variable | Value |
 | --- | --- |
 | `SECRET_KEY` | long random string (`python -c "import secrets; print(secrets.token_urlsafe(48))"`) |
-| `DATABASE_URL` | set by `docker-compose.prod.yml` on the VPS; on Render / Railway from their PostgreSQL |
+| `DATABASE_URL` | set by `docker-compose.prod.yml` (the `db` service) |
 | `TIME_ZONE` | `Asia/Dushanbe` |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | `60` |
 | `RESET_AFTER_DAYS` | `7` |
 | `COOKIE_SECURE` | `true` when the site is served over HTTPS |
-| `POSTGRES_PASSWORD` | VPS only: database password (URL-safe, e.g. from `token_urlsafe`) |
-| `MOONI_DOMAIN` | VPS only: the site's domain for Caddy and its certificate (placeholder `mooni.example.com`) |
-
-`DATABASE_URL` in the `postgres://…` form given by a hosting is accepted: the app switches it to
-`postgresql+psycopg://…` itself.
+| `POSTGRES_PASSWORD` | database password (URL-safe, e.g. from `token_urlsafe`) |
+| `MOONI_DOMAIN` | the site's domain for Caddy and its certificate (placeholder `mooni.example.com`) |
 
 ## VPS with Docker and Caddy
 
@@ -42,28 +39,17 @@ Files:
 6. Admin: `docker compose -f docker-compose.prod.yml exec web python -m scripts.create_admin --username admin --email you@example.com`
 
 Update: `git pull && docker compose -f docker-compose.prod.yml up -d --build`.
-Backup: `docker compose -f docker-compose.prod.yml exec db pg_dump -U mooni -Fc mooni > mooni.dump`
+Backup: `docker compose -f docker-compose.prod.yml exec -T db pg_dump -U mooni -Fc mooni > mooni.dump`
 and the `media` volume. Do not delete the `caddy_data` volume: it holds the certificates.
 
-## Render
+Daily backup with cron (`crontab -e` on the server; adjust the path, keeps 14 days):
 
-1. New → PostgreSQL (version 19). Copy its *Internal Database URL*.
-2. New → Web Service from the repository. Runtime: Python 3.13.
-   - Build command: `pip install -r requirements.txt`
-   - Pre-deploy command: `alembic upgrade head && python -m scripts.seed_demo`
-   - Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"`
-3. Add the environment variables above (`DATABASE_URL` = the internal URL).
-4. Optional: a persistent disk mounted at `/opt/render/project/src/media` for uploads.
+```cron
+30 3 * * * cd /opt/mooni && docker compose -f docker-compose.prod.yml exec -T db pg_dump -U mooni -Fc mooni > backups/mooni-$(date +\%F).dump && find backups -name 'mooni-*.dump' -mtime +14 -delete
+```
 
-## Railway
-
-1. New project → add PostgreSQL 19; add a service from the repository.
-2. Variables: the table above; `DATABASE_URL` = `${{Postgres.DATABASE_URL}}`.
-3. Settings → Deploy:
-   - Build: `pip install -r requirements.txt`
-   - Pre-deploy: `alembic upgrade head && python -m scripts.seed_demo`
-   - Start: `uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"`
-4. Add a volume at `/app/media` to keep uploads between deploys.
+Create `backups/` once (`mkdir -p /opt/mooni/backups`). `-T` is needed because cron has no TTY;
+`%` must be escaped in crontab. Restore: `docker compose -f docker-compose.prod.yml exec -T db pg_restore -U mooni -d mooni --clean < backups/mooni-YYYY-MM-DD.dump`.
 
 ## After the first deploy
 

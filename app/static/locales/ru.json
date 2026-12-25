@@ -142,7 +142,13 @@
     "routines": "Рутины",
     "extra": "Ещё разделы",
     "reset": "Gentle Reset",
-    "review": "Итоги недели"
+    "review": "Итоги недели",
+    "universities": "Университеты",
+    "terms": "Термины",
+    "languages": "Языки",
+    "writing": "Writing",
+    "bag": "Что взять",
+    "letters": "Future Me"
   },
   "home": {
     "title": "Милый планер для учёбы",
@@ -553,7 +559,13 @@
     "account": "Аккаунт",
     "username": "Имя пользователя",
     "email": "Email",
-    "memberSince": "С нами с"
+    "memberSince": "С нами с",
+    "passwordTitle": "Сменить пароль",
+    "currentPassword": "Текущий пароль",
+    "newPassword": "Новый пароль",
+    "newPassword2": "Новый пароль ещё раз",
+    "changePassword": "Сменить пароль",
+    "passwordChanged": "Пароль изменён"
   },
   "notifications": {
     "bell": "Уведомления",
@@ -785,7 +797,8 @@
     "delete": "Удалить рутину «{{title}}»",
     "empty": "Рутин пока нет. Можно начать с утренней.",
     "titleRequired": "Введите название рутины.",
-    "created": "Рутина создана"
+    "created": "Рутина создана",
+    "titlePlaceholder": "Утренняя рутина"
   },
   "review": {
     "title": "Итоги недели",

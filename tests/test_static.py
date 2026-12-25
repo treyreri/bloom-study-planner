@@ -46,13 +46,25 @@ def test_bud_and_bloom_are_unique_per_flower():
         assert len(bodies) == len(FLOWER_CODES)
 
 
+# section icons for EXTRA_NAV, drawn by hand (not by scripts/build_sprites.py): no pure black,
+# but they may use colours outside the generator's palette
+HAND_DRAWN = {"universities", "terms", "languages", "writing", "bag", "letters"}
+
+
 def test_generated_art_uses_palette_without_black():
     files = list((STATIC / "flowers").rglob("*.svg")) + list((STATIC / "pixel").glob("*.svg"))
     assert files
     for path in files:
         used = colors(path)
         assert "#000000" not in used, path
+        if path.parent.name == "pixel" and path.stem in HAND_DRAWN:
+            continue
         assert used <= ALLOWED, (path, used - ALLOWED)
+
+
+@pytest.mark.parametrize("name", sorted(HAND_DRAWN))
+def test_hand_drawn_nav_icons_exist(name):
+    assert (STATIC / "pixel" / f"{name}.svg").is_file()
 
 
 SPRITES = [
@@ -123,3 +135,36 @@ def test_filled_checkbox_heart_is_bright_accent():
     assert "--accent:      #FF0080;" in css
     assert ".heart-check.pulse svg { animation: pulse" in css
     assert ".task.done .task-body { opacity: .5; }" in css
+
+
+APP = ROOT / "app"
+
+
+def test_captions_are_readable():
+    """Spec 6.8: captions ≥ 14 px in --text-3; --muted stays for placeholders and ✕ only."""
+    css = (APP / "static" / "css" / "bloom.css").read_text(encoding="utf-8")
+    assert ".small { font-size: .875rem; }" in css
+    assert ".muted { color: var(--text-3); }" in css
+    sizes = re.findall(r"font-size:\s*\.(\d+)rem", css)
+    allowed_tiny = {"62", "78", "72"}  # calendar heart dots (glyphs), bell count badge
+    assert {s for s in sizes if float(f"0.{s}") < 0.875} <= allowed_tiny
+
+
+def test_decorative_icons_are_hidden_and_priority_is_an_image():
+    """Spec 6.6: decorative pictures aria-hidden; priority is one role="img" with a label."""
+    macro = (APP / "templates" / "macros" / "pixel.html").read_text(encoding="utf-8")
+    assert macro.count('{% if not label %} aria-hidden="true"{% endif %}') == 3
+    ui = (APP / "static" / "js" / "ui.js").read_text(encoding="utf-8")
+    assert "'aria-hidden': label ? null : 'true'" in ui
+    assert "role: 'img', 'aria-label': label }" in ui
+
+
+def test_reduced_motion_turns_animations_off():
+    css = (APP / "static" / "css" / "bloom.css").read_text(encoding="utf-8")
+    assert re.search(
+        r"prefers-reduced-motion: reduce\)\s*\{\s*\*, \*::before, \*::after \{ animation: none "
+        r"!important; transition: none !important; \}",
+        css,
+    )
+    js = "".join(p.read_text(encoding="utf-8") for p in (APP / "static" / "js").glob("*.js"))
+    assert "behavior: 'smooth'" not in js  # smooth scrolling goes through scrollBehavior()

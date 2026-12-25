@@ -10,7 +10,7 @@ let entry = null;
 function entryLink(e) {
   return el('a', { class: 'entry-card', href: `/diary/entry/${e.id}/` },
     el('div', {}, el('h3', { text: e.title }), el('div', { class: 'small muted', text: formatDate(e.date, { day: 'numeric', month: 'long', year: 'numeric' }) })),
-    e.photos[0] ? el('img', { class: 'thumb', src: e.photos[0].url, alt: '' }) : el('span'));
+    e.photos[0] ? el('img', { class: 'thumb', src: e.photos[0].url, alt: '', 'aria-hidden': 'true' }) : el('span'));
 }
 
 function draw() {

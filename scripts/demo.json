@@ -828,38 +828,42 @@
         ]
       },
       {
-        "name": "Французский",
-        "locale": "fr",
+        "name": "Английский",
+        "locale": "en",
         "direction": "ltr",
         "words": [
           {
-            "expression": "la bibliothèque",
-            "translation": "библиотека",
-            "pronunciation": "",
-            "notes": "",
+            "expression": "deadline",
+            "translation": "крайний срок",
+            "pronunciation": "ˈdedlaɪn",
+            "notes": "meet a deadline — успеть к сроку",
             "examples": [
               [
-                "Je vais à la bibliothèque.",
-                "Я иду в библиотеку."
+                "The essay deadline is on Friday.",
+                "Эссе нужно сдать до пятницы."
+              ],
+              [
+                "We met the deadline after all.",
+                "Мы всё-таки успели к сроку."
               ]
             ]
           },
           {
-            "expression": "réussir un examen",
-            "translation": "сдать экзамен",
+            "expression": "to look forward to",
+            "translation": "ждать с нетерпением",
             "pronunciation": "",
-            "notes": "passer un examen — просто сдавать",
+            "notes": "после to — форма на -ing",
             "examples": [
               [
-                "J'ai réussi mon examen !",
-                "Я сдала экзамен!"
+                "I'm looking forward to the summer break.",
+                "Жду не дождусь летних каникул."
               ]
             ]
           },
           {
-            "expression": "le devoir",
-            "translation": "задание; долг",
-            "pronunciation": "",
+            "expression": "cram",
+            "translation": "зубрить в последний момент",
+            "pronunciation": "kræm",
             "notes": "",
             "examples": []
           }
@@ -870,13 +874,13 @@
       {
         "envelope_title": "Первое лето после школы",
         "body": "Привет! Если ты это читаешь, школа позади. Помнишь, как страшно было перед экзаменами? Надеюсь, этим летом ты много спишь, читаешь и не планируешь каждый час.",
-        "open_date": "2027-06-17",
+        "open_in_months": 6,
         "timezone": "Asia/Dushanbe",
         "sealed_days_ago": 2
       },
       {
         "envelope_title": "Перед первым экзаменом",
-        "body": "Ты справилась. Даже если оценка не та, которую хотелось, ты готовилась честно. Выпей чаю и позвони бабушке.",
+        "body": "Экзамен позади. Даже если оценка не та, которую хотелось, готовиться честно — уже победа. Выпей чаю и позвони бабушке.",
         "open_days_ago": 3,
         "timezone": "Asia/Dushanbe",
         "sealed_days_ago": 40
@@ -888,14 +892,14 @@
         "title": "나의 꿈",
         "prompt": null,
         "body": "나는 큰 창문이 있는 작은 집에서 살고 싶다.\n언젠가 그곳에서 책을 쓸 것이다.",
-        "status": "draft"
+        "status": "done"
       },
       {
-        "language": "Французский",
-        "title": "La lettre de mes huit ans",
-        "prompt": "Tu reçois un message vocal de toi à huit ans. Quelle question as-tu peur d’entendre ?",
-        "body": "J’ai peur d’entendre : « Tu dessines encore ? » Parce que je ne dessine plus. Mais peut-être que je vais recommencer cet été.",
-        "status": "done"
+        "language": "Английский",
+        "title": "The squeaky floorboard",
+        "prompt": "Write a letter to the person who will live in your room after you leave. What should they know about the squeaky floorboard?",
+        "body": "Hi! Welcome to the room with the best view of the old maple.\nAbout the floorboard by the window: step on its left side and it stays quiet.",
+        "status": "draft"
       }
     ]
   },

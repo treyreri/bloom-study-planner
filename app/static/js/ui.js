@@ -25,7 +25,7 @@ export function el(tag, attrs = {}, ...children) {
 }
 
 export function icon(name, label = '') {
-  return el('img', { class: 'pixel', 'data-pixel': name, src: iconUrl(name), alt: label, width: 24, height: 24, draggable: 'false' });
+  return el('img', { class: 'pixel', 'data-pixel': name, src: iconUrl(name), alt: label, width: 24, height: 24, draggable: 'false', 'aria-hidden': label ? null : 'true' });
 }
 
 export function sprite(src, size, label = '') {
@@ -56,8 +56,10 @@ export function flowerHead(code, size = 16) {
 
 export function priorityBadge(priority) {
   const key = PRIORITY_ICON[priority] ? priority : 'mid';
-  return el('span', { class: 'badge' + (key === 'high' ? ' high' : ''), title: t('priority.title', { label: priorityText(key) }) },
-    icon(PRIORITY_ICON[key], priorityText(key)), ' ', priorityText(key));
+  const label = t('priority.title', { label: priorityText(key) });
+  // spec 6.6: a meaningful picture is one role="img" with an aria-label (the icon inside is decorative)
+  return el('span', { class: 'badge' + (key === 'high' ? ' high' : ''), title: label, role: 'img', 'aria-label': label },
+    icon(PRIORITY_ICON[key]), ' ', priorityText(key));
 }
 
 /** API stage codes (sprout/stem/bud/bloom) → the old locale keys (seedling/stem/bud/bouquet). */
@@ -111,6 +113,9 @@ export function toast(message, type = 'info', iconName = null, duration = null) 
   box.append(item);
   setTimeout(() => item.remove(), duration || (type === 'error' ? 5000 : 2600));
 }
+
+/** 'auto' instead of smooth scrolling when the system asks for reduced motion (spec 6.6). */
+export const scrollBehavior = () => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
 
 export function confetti() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -171,7 +176,7 @@ export function loading(text = null) {
  */
 const SPRITES = new Set(['penguin', 'pearl-shell', 'opal-shell', 'gamepad', 'star-jar', 'crystal-heart', 'dolphin', 'water-lily', 'gummy-bear', 'moon-star', 'goals', 'wishlist', 'braindump', 'valley', 'photo-frame', 'memory-tree']);
 export function empty(text, iconName = 'cloud') {
-  const art = SPRITES.has(iconName) ? sprite(`/static/img/pixel/${iconName}.svg`, 72) : icon(iconName);
+  const art = SPRITES.has(iconName) ? sprite(`/static/img/pixel/${iconName}.svg`, 64) : icon(iconName);
   return el('div', { class: 'empty-state' }, el('span', { class: 'icon', 'aria-hidden': 'true' }, art), text);
 }
 

@@ -1,6 +1,6 @@
 // Diary: weekly reflections, one per week (port of the old Diary.jsx) on the lined notebook paper.
 import { api } from './api.js';
-import { addDays, busy, confirmButton, el, empty, failed, formValues, formatDate, icon, iso, monday, parseDate, t, toast, today } from './ui.js';
+import { addDays, busy, confirmButton, el, empty, failed, formValues, formatDate, icon, iso, monday, parseDate, t, toast, today, scrollBehavior } from './ui.js';
 
 const form = document.getElementById('reflection-form');
 const feed = document.getElementById('reflection-feed');
@@ -37,7 +37,7 @@ function card(r) {
     el('div', { class: 'dialog-actions' },
       el('button', {
         type: 'button', class: 'btn ghost small', text: t('diary.edit'),
-        onclick: () => { selectWeek(r.week_start); form.scrollIntoView({ behavior: 'smooth' }); },
+        onclick: () => { selectWeek(r.week_start); form.scrollIntoView({ behavior: scrollBehavior() }); },
       }),
       confirmButton({ class: 'btn ghost small' }, t('common.delete'), async () => {
         await api(`reflections/${r.id}`, { method: 'DELETE' });

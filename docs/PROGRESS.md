@@ -1,8 +1,9 @@
 # Mooni (formerly Bloom) FastAPI rewrite: progress log
 
-Spec: `Bloom_TZ_v5.0.md` (repo root; replaces v4.3, which stays for reference). Plan: `docs/MIGRATION_PLAN.md`.
-Checks after every stage: `pytest`, `ruff check .`, `alembic downgrade base && alembic upgrade head && alembic check`,
-uvicorn smoke test on port 8000.
+Spec: `Mooni_TZ_v5.1.md` (repo root; documents the current state). `Bloom_TZ_v5.0.md` and `Bloom_TZ_v4.3.md`
+stay for reference. Plan: `docs/MIGRATION_PLAN.md`.
+Checks after every stage: `pytest`, `ruff check .`, `python -m scripts.check_migrations` (throwaway DB only),
+smoke test.
 
 ## Stage 1: skeleton, auth (done)
 - `docker-compose.dev.yml` (postgres:16 on host port **5437**; 5432/5433 were taken), `requirements-fastapi.txt`, `.venv`.
@@ -402,6 +403,54 @@ The spec file came from Downloads and was copied to the repo root.
 - README pages table and screenshots (Valley → Terms), DEPLOY seed note updated.
 - bloom_dev: migrated to head `830d77713433`, not reseeded, so its shared Writing prompts are empty until
   `load_reference` runs (`python -m scripts.seed_demo` would also re-create the demo user; not run).
+
+### Fix: desktop sidebar cut off (user report)
+- The sidebar was already sticky at 100vh but had no overflow handling, so links below the fold could not
+  be reached. Now only the link list scrolls (thin scrollbar); the logo and the user/logout block stay
+  pinned. Sidebar links are 1–2 px tighter (sidebar only; the mobile «Ещё» sheet is unchanged). Everything
+  fits without scrolling at 1280×720, 1366×768 and 1920×1080; at 1280×600 the list scrolls. Test:
+  `test_sidebar_scrolls_inside_and_keeps_logout_on_screen`.
+
+## Spec v5.1 (user request, 2026-12-25)
+- `Mooni_TZ_v5.1.md` is the main spec: it records the decisions already made (name Mooni, fonts, original
+  icons, bell + RU/EN, decluttered Today, sticky sidebar, PostgreSQL 19, VPS + Caddy). No new features.
+- `Bloom_TZ_v5.0 copy.md` (an exact duplicate of v5.0) deleted at the user's request.
+
+### v5.1 batch (user request, 2026-12-25)
+- Audit against v5.1, section by section: `docs/SPEC_AUDIT_v5.1.md` (ok / fixed / open).
+- Small gaps fixed: password change in the «Аккаунт» panel (`POST /api/v1/profile/password`: current
+  password + new one twice, registration rules, 204; wrong current → 400); `GET /tracks/{id}`,
+  `/topics/{id}`, `/prompts/{id}`; empty-state penguin 64 px; DEPLOY.md daily cron `pg_dump` + restore.
+- Structure (§8), pure moves: `models/letters.py`, `routers/api/letters.py`, `services/practice.py`,
+  `services/prompts.py`. Same tables (check_migrations: no changes) and URLs. `learning._bad` /
+  `_own_language` became public `bad_request` / `own_language` because practice uses them.
+- Demo data (§10): the French dictionary became English (`en`, 3 words, examples); the English text is
+  the one saved draft and comes from a shared prompt; the Korean text is done; the ready letter's text
+  is gender-neutral. `load_reference` / `seed_demo` stay idempotent. Tested on bloom_test only.
+- Browser pass (headless Edge, every page, 1280×720 and 360×800, RU and EN, throwaway `bloom_shots`):
+  no console errors, no failed static/API requests, no horizontal scroll, no missing locale keys.
+  Fixed: «Morning Routine» placeholder hard-coded in English; at 360 px the landing garden scene clipped
+  the moon, shell and penguin (now wraps). Wide blocks on study / habits / goal pages scroll inside
+  their own `.scroll-x` / `.journey` containers (by design). Screenshots: `docs/screenshots/` (13 pages).
+- Defense dry run: `tests/test_defense.py`, one test per step of §10 on the demo data (flower stage
+  grows, independent document lists, QuerySet «Ещё раз» round + English example, prompt → saved draft,
+  class times + shared item + long-term goal, early open → 403 without the text, the ready letter opens).
+- Quality (6.6, 6.8): captions now use `--text-3` (was `--muted`, 3.8:1 on cards) and are ≥ 14 px
+  (`.small`, badges, help text, calendar / habit headers, bottom menu, RU/EN switch); `--muted` stays for
+  placeholders and ✕. Decorative icons get `aria-hidden`; the priority badge is one `role="img"` with an
+  aria-label; garden bouquets have a labelled flower. Reduced motion: CSS already switched animations
+  off; smooth `scrollIntoView` now falls back to `auto` (`scrollBehavior()` in ui.js).
+- Left open (look or brand change): white text on `--accent` buttons and `--accent` text at normal size
+  are 3.6–3.8:1; the bell count badge is 11.5 px; empty states of the older pages keep their old icons
+  (PARITY decision) instead of the penguin. See the audit file for the rest.
+
+### Decisions on the v5.1 open items (user, 2026-12-25)
+- Everything stays as it is; the accepted differences are recorded in spec §6.9. The audit file marks
+  them «accepted» and the corrected spec text «done».
+- DEPLOY.md: Render and Railway sections removed; VPS + Docker Compose + Caddy only.
+- Demo seed: the sealed letter opens 6 months after the seed day (`open_in_months` in demo.json,
+  `add_months` keeps the day or uses the last day of a shorter month); the other letter stays 3 days in
+  the past. Seed and defense tests freeze the letters' clock at the seed day.
 
 ## Open questions (for the user)
 - Landing headline «Сад, который растёт вместе с тобой» is kept verbatim from §6.2.1 (informal «ты», not gendered).

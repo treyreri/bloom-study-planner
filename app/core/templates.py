@@ -24,8 +24,15 @@ NAV_ITEMS = [
     ("profile", "/profile/", "nav.profile", "bow", False),
 ]
 
-# sections added by the spec (sidebar group and «Ещё» sheet): (key, url, label key, icon path)
+# sections added by the spec, all visible in the sidebar group and the «Ещё» sheet (user request):
+# (key, url, label key, icon path)
 EXTRA_NAV = [
+    ("universities", "/universities/", "nav.universities", "/static/img/pixel/universities.svg"),
+    ("terms", "/terms/", "nav.terms", "/static/img/pixel/terms.svg"),
+    ("languages", "/languages/", "nav.languages", "/static/img/pixel/languages.svg"),
+    ("writing", "/writing/", "nav.writing", "/static/img/pixel/writing.svg"),
+    ("bag", "/schedule/bag/", "nav.bag", "/static/img/pixel/bag.svg"),
+    ("letters", "/letters/", "nav.letters", "/static/img/pixel/letters.svg"),
     ("braindump", "/braindump/", "nav.braindump", "/static/img/pixel/braindump.svg"),
     ("wishlist", "/wishlist/", "nav.wishlist", "/static/img/pixel/wishlist.svg"),
     ("goals", "/goals/", "nav.goals", "/static/img/pixel/goals.svg"),

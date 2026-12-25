@@ -1,14 +1,24 @@
 # Mooni: study planner
 
 Graduation project: a study planner where each month grows its own pixel flower.
-Spec: `Bloom_TZ_v5.0.md` (replaces v4.3). Progress log and decisions: `docs/PROGRESS.md`; parity with the earlier
+Spec: `Mooni_TZ_v5.1.md` (current; `Bloom_TZ_v5.0.md` and `Bloom_TZ_v4.3.md` stay for reference). Progress log and decisions: `docs/PROGRESS.md`; parity with the earlier
 React version: `docs/PARITY.md`; deployment: `DEPLOY.md`.
 
 | Landing | Today |
 | --- | --- |
 | ![Landing](docs/screenshots/landing.png) | ![Today](docs/screenshots/today.png) |
-| **Garden** | **Terms** |
-| ![Garden](docs/screenshots/garden.png) | ![Terms](docs/screenshots/terms.png) |
+| **Month** | **Tasks** |
+| ![Month](docs/screenshots/month.png) | ![Tasks](docs/screenshots/tasks.png) |
+| **Garden** | **Study** |
+| ![Garden](docs/screenshots/garden.png) | ![Study](docs/screenshots/study.png) |
+| **Universities** | **Terms** |
+| ![Universities](docs/screenshots/universities.png) | ![Terms](docs/screenshots/terms.png) |
+| **Languages** | **Writing** |
+| ![Languages](docs/screenshots/languages.png) | ![Writing](docs/screenshots/writing.png) |
+| **Future Me** | **Diary** |
+| ![Future Me](docs/screenshots/letters.png) | ![Diary](docs/screenshots/diary.png) |
+
+More: [Goals](docs/screenshots/goals.png). Screenshots: 1280 px, Russian interface, demo data.
 
 ## Stack
 
@@ -29,6 +39,7 @@ copy .env.example .env            &rem then set SECRET_KEY
 ```
 
 Open http://127.0.0.1:8000/ and log in as **demo / bloom-demo-2026**.
+API documentation: http://127.0.0.1:8000/docs (Swagger UI; «Authorize» with a username and password) and `/redoc`.
 PostgreSQL 19 runs in Docker on port 5437 with two databases: `bloom_dev` and `bloom_test`.
 
 Admin user: `.venv\Scripts\python -m scripts.create_admin --username admin --email admin@example.com`,
@@ -58,8 +69,14 @@ in a cookie.
 | `/review/`, `/reset/` | Week review; Gentle Reset after a break |
 | `/garden/` | «Мой сад»: monthly bouquets |
 | `/braindump/`, `/wishlist/`, `/goals/` | Brain Dump, Wishlist, Goals with milestones (long-term and measurable) |
-| `/profile/` | Avatar, greeting name, accent colour, semester goal, account |
+| `/profile/` | Avatar, greeting name, accent colour, semester goal, account (email, password change) |
 | `/docs` | Swagger UI (Authorize with username/password) |
+
+## Deploy
+
+Production runs on a VPS with Docker Compose: the app, PostgreSQL 19 and Caddy (automatic HTTPS) from
+`docker-compose.prod.yml`; migrations run on start. Step-by-step setup, environment variables and the
+daily `pg_dump` backup are in [DEPLOY.md](DEPLOY.md).
 
 ## Checks
 

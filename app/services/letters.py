@@ -16,8 +16,8 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.timeutils import utc_now
+from app.models.letters import Letter
 from app.models.user import User
-from app.models.writing import Letter
 from app.schemas.writing import LetterCreate, LetterUpdate
 from app.services.common import conflict, patch_values
 

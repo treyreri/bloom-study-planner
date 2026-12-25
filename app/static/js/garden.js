@@ -35,7 +35,7 @@ async function load() {
         style: 'text-decoration:none;color:inherit',
         'aria-label': t('garden.monthLabel', { month: name, stage: stageLabel(g.stage), percent: g.percent }),
       },
-      el('div', { class: 'flower-emoji', 'aria-hidden': 'true' }, sprite(g.sprite || flowerSrc(g.flower || 'sakura', g.stage), 96)),
+      el('div', { class: 'flower-emoji', role: 'img', 'aria-label': t('flower.label', { stage: stageLabel(g.stage) }) }, sprite(g.sprite || flowerSrc(g.flower || 'sakura', g.stage), 96)),
       el('h3', { style: 'margin:6px 0 2px', text: name }),
       el('div', { class: 'small', text: m.title }),
       el('div', { class: 'small muted' }, el('span', { class: 'num', text: `${g.percent}%` }), t('garden.tasks', { done: g.done, total: g.total })),

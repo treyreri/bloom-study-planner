@@ -47,6 +47,23 @@
       <dt class="muted small">{{ t('profile.email') }}</dt><dd>{{ user.email or t('profile.noEmail') }}</dd>
       <dt class="muted small">{{ t('profile.memberSince') }}</dt><dd>{{ user.created_at.strftime("%d.%m.%Y") }}</dd>
     </dl>
+    <form id="password-form" novalidate>
+      <h3 style="margin-top:18px">{{ t('profile.passwordTitle') }}</h3>
+      <div class="field">
+        <label for="current-password">{{ t('profile.currentPassword') }}</label>
+        <input type="password" id="current-password" name="current_password" autocomplete="current-password" required>
+      </div>
+      <div class="field">
+        <label for="new-password">{{ t('profile.newPassword') }}</label>
+        <input type="password" id="new-password" name="password" autocomplete="new-password" minlength="8" required>
+      </div>
+      <div class="field">
+        <label for="new-password2">{{ t('profile.newPassword2') }}</label>
+        <input type="password" id="new-password2" name="password2" autocomplete="new-password" minlength="8" required>
+      </div>
+      <p class="form-error" role="alert"></p>
+      <button type="submit" class="btn secondary">{{ t('profile.changePassword') }}</button>
+    </form>
   </section>
 
   {% if user.is_admin %}

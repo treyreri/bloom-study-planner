@@ -199,7 +199,8 @@ def b_v5(db, user_b):
 
     from app.models.admissions import Application
     from app.models.learning import Language, Practice, Term, Topic, Track, Word
-    from app.models.writing import Letter, Prompt, WritingEntry
+    from app.models.letters import Letter
+    from app.models.writing import Prompt, WritingEntry
 
     app = Application(user_id=user_b.id, university="Вуз B", deadline_date=date(2027, 1, 15),
                       timezone="Asia/Dushanbe")  # fmt: skip
@@ -235,8 +236,7 @@ def test_v5_lists_hide_other_users_objects(client, headers_a, b_v5, resource):
 @pytest.mark.parametrize("resource", [*V5_RESOURCES, "prompts"])
 def test_v5_other_users_object_is_404(client, headers_a, b_v5, resource):
     url = f"/api/v1/{resource}/{b_v5[resource]}"
-    if resource not in ("tracks", "topics", "prompts"):  # no GET by id for these
-        assert client.get(url, headers=headers_a).status_code == 404
+    assert client.get(url, headers=headers_a).status_code == 404
     assert (
         client.patch(url, json={"revision": 1, "title": "x"}, headers=headers_a).status_code == 404
     )

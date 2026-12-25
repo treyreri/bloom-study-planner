@@ -15,6 +15,7 @@ from app.routers.api import (
     habits,
     journal,
     learning,
+    letters,
     months,
     notifications,
     profile,
@@ -61,6 +62,6 @@ for router in (
     learning.practice,
     writing.prompts,
     writing.entries,
-    writing.letters_router,
+    letters.router,
 ):
     api_router.include_router(router)

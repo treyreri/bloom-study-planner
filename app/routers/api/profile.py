@@ -2,10 +2,10 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, File, Form, UploadFile
+from fastapi import APIRouter, File, Form, UploadFile, status
 
 from app.core.deps import CurrentUser, DbSession
-from app.schemas.user import AccentColor, ProfileRead, ProfileUpdate
+from app.schemas.user import AccentColor, PasswordChange, ProfileRead, ProfileUpdate
 from app.services import users as user_service
 
 router = APIRouter(prefix="/profile", tags=["profile"])
@@ -32,3 +32,12 @@ async def update_profile(
     }
     data = ProfileUpdate(**{key: value for key, value in sent.items() if value is not None})
     return await user_service.update_profile(db, user.profile, data, avatar)
+
+
+@router.post(
+    "/password",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Сменить пароль (нужен текущий пароль)",
+)
+def change_password(data: PasswordChange, user: CurrentUser, db: DbSession):
+    user_service.change_password(db, user, data)

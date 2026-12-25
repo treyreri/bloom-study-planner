@@ -15,7 +15,7 @@ for (const select of document.querySelectorAll('[data-categories]')) {
 function card(w) {
   const done = w.status === 'done';
   return el('article', { class: 'wish-card' + (done ? ' done' : '') },
-    w.image_url ? el('img', { class: 'cover', src: w.image_url, alt: '' }) : null,
+    w.image_url ? el('img', { class: 'cover', src: w.image_url, alt: '', 'aria-hidden': 'true' }) : null,
     el('span', { class: 'tag', text: CATEGORIES[w.category] }),
     el('h3', { text: w.title }),
     w.description ? el('p', { class: 'small', text: w.description }) : null,

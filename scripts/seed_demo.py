@@ -30,12 +30,13 @@ from app.models.goals import Goal, Milestone, MilestoneStatus
 from app.models.habits import Habit, HabitCheck
 from app.models.journal import JournalEntry, JournalPhoto, Tag
 from app.models.learning import Example, Language, Term, Topic, Track, Word
+from app.models.letters import Letter
 from app.models.planner import MonthPlan, Priority, Quote, Task
 from app.models.routines import Routine, RoutineStep
 from app.models.study import Deadline, DeadlineKind, ScheduleSlot, Subject
 from app.models.user import Profile, User
 from app.models.wishlist import WishCategory, WishItem, WishStatus
-from app.models.writing import Letter, Prompt, WritingEntry
+from app.models.writing import Prompt, WritingEntry
 from app.services.garden import completion_percent, stage_for_percent
 from app.services.letters import unlock_moment
 
@@ -114,6 +115,13 @@ def _months_back(first: date, n: int) -> date:
     for _ in range(n):
         first = (first - timedelta(days=1)).replace(day=1)
     return first
+
+
+def add_months(day: date, months: int) -> date:
+    """The same day `months` later; the 31st becomes the last day of a shorter month."""
+    index = day.month - 1 + months
+    year, month = day.year + index // 12, index % 12 + 1
+    return date(year, month, min(day.day, calendar.monthrange(year, month)[1]))
 
 
 def load_demo_user(db: Session, data: dict | None = None, today: date | None = None) -> User:
@@ -215,8 +223,8 @@ def load_demo_user(db: Session, data: dict | None = None, today: date | None = N
     now = utc_now()
     for item in data.get("letters", []):
         # one letter waits for its date, the other one's date has already passed (for the demo)
-        if "open_date" in item:
-            open_date = date.fromisoformat(item["open_date"])
+        if "open_in_months" in item:
+            open_date = add_months(today, item["open_in_months"])
         else:
             open_date = today - timedelta(days=item["open_days_ago"])
         db.add(Letter(

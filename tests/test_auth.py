@@ -195,3 +195,41 @@ def test_last_active_is_set_on_request(client, db, user_a, headers_a):
 def test_profile_shows_only_own_data(client, headers_a, headers_b):
     assert client.get(PROFILE, headers=headers_a).json()["username"] == "alice"
     assert client.get(PROFILE, headers=headers_b).json()["username"] == "bella"
+
+
+PASSWORD_URL = "/api/v1/profile/password"
+
+
+def test_change_password(client, headers_a):
+    data = {"current_password": PASSWORD, "password": "moon-2027!", "password2": "moon-2027!"}
+    assert client.post(PASSWORD_URL, json=data, headers=headers_a).status_code == 204
+    old = client.post(LOGIN, data={"username": "alice", "password": PASSWORD})
+    assert old.status_code == 401
+    new = client.post(LOGIN, data={"username": "alice", "password": "moon-2027!"})
+    assert new.status_code == 200
+
+
+@pytest.mark.parametrize(
+    ("data", "code"),
+    [
+        (
+            {"current_password": "wrong-pass", "password": "moon-2027!", "password2": "moon-2027!"},
+            400,
+        ),
+        ({"current_password": PASSWORD, "password": "alice-2027", "password2": "alice-2027"}, 400),
+        ({"current_password": PASSWORD, "password": "moon-2027!", "password2": "moon-2028!"}, 422),
+        (
+            {"current_password": PASSWORD, "password": "12345678901", "password2": "12345678901"},
+            422,
+        ),
+        ({"current_password": PASSWORD, "password": "short", "password2": "short"}, 422),
+    ],
+)
+def test_change_password_rules(client, headers_a, data, code):
+    assert client.post(PASSWORD_URL, json=data, headers=headers_a).status_code == code
+    assert client.post(LOGIN, data={"username": "alice", "password": PASSWORD}).status_code == 200
+
+
+def test_change_password_needs_login(client):
+    data = {"current_password": PASSWORD, "password": "moon-2027!", "password2": "moon-2027!"}
+    assert client.post(PASSWORD_URL, json=data).status_code == 401

@@ -2,7 +2,7 @@
 // then «Помню» / «Ещё раз»; at the end a round of only the «Ещё раз» cards.
 // The server keeps the order and the position, so «Продолжить» works from any device.
 import { api } from './api.js';
-import { confirmButton, el, empty, failed, icon, t, toast } from './ui.js';
+import { confirmButton, el, empty, failed, icon, t, toast, scrollBehavior } from './ui.js';
 
 /** Inline rename: the title turns into an input; Enter saves, Escape cancels. */
 export function renamable(tag, value, label, save) {
@@ -71,7 +71,7 @@ export function cardDetails(card) {
  */
 export async function openPractice(box, start, { title, onClose }) {
   box.hidden = false;
-  box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  box.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
   const close = () => { box.hidden = true; box.replaceChildren(); onClose?.(); };
   const head = el('div', { class: 'panel-head' },
     el('h2', { text: t('practice.title', { title }) }),

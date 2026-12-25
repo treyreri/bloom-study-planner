@@ -134,6 +134,7 @@ def test_profile_page_shows_account(logged_in):
     assert "alice@example.com" in html
     assert 'value="pink" checked' in html
     assert 'id="account-title"' in html and "Аккаунт" in html and "С нами с" in html
+    assert 'id="password-form"' in html and 'autocomplete="current-password"' in html
 
 
 def test_profile_accent_changes_body(logged_in):
@@ -389,3 +390,22 @@ def test_writing_and_future_me_entry_points(logged_in):
         assert marker in writing
     letters = logged_in.get("/letters/").text
     assert 'id="seal-dialog"' in letters and 'list="letter-tz-list"' in letters
+
+
+def test_sidebar_scrolls_inside_and_keeps_logout_on_screen(logged_in):
+    """Desktop sidebar: sticky full height; only the link list scrolls (logo and logout stay)."""
+    import re
+    from pathlib import Path
+
+    css = Path("app/static/css/bloom.css").read_text(encoding="utf-8")
+    desktop = css.split("@media (min-width: 900px) {", 1)[1].split("\n}\n", 1)[0]
+    sidebar = re.search(r"\.sidebar \{([^}]*)\}", desktop).group(1)
+    assert "position: sticky" in sidebar and "top: 0" in sidebar and "height: 100vh" in sidebar
+    nav = re.search(r"\.sidebar > nav \{([^}]*)\}", desktop).group(1)
+    assert "overflow-y: auto" in nav and "min-height: 0" in nav and "scrollbar-width: thin" in nav
+    assert ".sidebar .brand, .sidebar-user { flex-shrink: 0; }" in desktop
+    html = logged_in.get("/today/").text
+    aside = html.split('<aside class="sidebar"', 1)[1].split("</aside>", 1)[0]
+    nav_html = aside.split("<nav>", 1)[1].split("</nav>", 1)[0]
+    # logout sits outside the scrolling list, so it is always on screen
+    assert "data-logout" in aside and "data-logout" not in nav_html

@@ -1,6 +1,6 @@
 // Profile: display name, avatar, accent colour, semester goal (PATCH /profile as multipart form).
 import { api } from './api.js';
-import { busy, t, toast } from './ui.js';
+import { busy, formValues, t, toast } from './ui.js';
 
 const form = document.getElementById('profile-form');
 
@@ -24,5 +24,15 @@ form.addEventListener('submit', (event) => {
     form.elements.avatar.value = '';
     document.querySelector('.sidebar-user strong').textContent = profile.display_name || profile.username;
     toast(t('profile.saved'), 'info', 'bow');
+  });
+});
+
+const passwordForm = document.getElementById('password-form');
+passwordForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  busy(passwordForm, async () => {
+    await api('profile/password', { method: 'POST', body: formValues(passwordForm) });
+    passwordForm.reset();
+    toast(t('profile.passwordChanged'), 'info', 'bow');
   });
 });

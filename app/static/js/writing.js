@@ -3,7 +3,7 @@
 // On failure the text stays on screen with «Повторить», and leaving the page asks first.
 // Korean (any IME) composition is never interrupted: nothing is saved or redrawn mid-composition.
 import { api } from './api.js';
-import { confirmButton, el, empty, failed, formatDate, icon, t, toast } from './ui.js';
+import { confirmButton, el, empty, failed, formatDate, icon, t, toast, scrollBehavior } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
 const titleInput = $('w-title');
@@ -192,7 +192,7 @@ function archiveRow(item) {
   const firstLines = item.body.split('\n').filter((line) => line.trim()).slice(0, 2).join(' ');
   return el('li', { style: 'display:block' },
     el('div', { class: 'goal-card-head' },
-      el('button', { type: 'button', style: 'text-align:left;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;flex:1;min-width:0', onclick: async () => { if (await flush()) { openEntry(item); $('w-editor').scrollIntoView({ behavior: 'smooth' }); } } },
+      el('button', { type: 'button', style: 'text-align:left;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;flex:1;min-width:0', onclick: async () => { if (await flush()) { openEntry(item); $('w-editor').scrollIntoView({ behavior: scrollBehavior() }); } } },
         el('strong', { dir: 'auto', text: item.title || t('writing.untitled') }),
         el('div', { class: 'small muted', text: formatDate(item.updated_at.slice(0, 10), { day: 'numeric', month: 'long', year: 'numeric' }) }),
         firstLines ? el('div', { class: 'small', dir: 'auto', style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap', text: firstLines }) : null),

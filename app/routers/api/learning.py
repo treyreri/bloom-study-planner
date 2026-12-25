@@ -30,6 +30,7 @@ from app.schemas.learning import (
     WordUpdate,
 )
 from app.services import common, learning
+from app.services import practice as practice_service
 
 CREATED = status.HTTP_201_CREATED
 NO_CONTENT = status.HTTP_204_NO_CONTENT
@@ -56,6 +57,11 @@ def create_track(data: TrackCreate, user: CurrentUser, db: DbSession):
     return learning.track_read(db, learning.create_track(db, user, data.title))
 
 
+@tracks.get("/{track_id}", response_model=TrackRead, summary="Одно направление")
+def read_track(track_id: int, user: CurrentUser, db: DbSession):
+    return learning.track_read(db, get_owned_or_404(db, Track, track_id, user))
+
+
 @tracks.patch("/{track_id}", response_model=TrackRead, summary="Переименовать направление")
 def rename_track(track_id: int, data: TrackUpdate, user: CurrentUser, db: DbSession):
     track = get_owned_or_404(db, Track, track_id, user)
@@ -79,6 +85,11 @@ def list_topics(user: CurrentUser, db: DbSession, track_id: int | None = None):
 @topics.post("/", response_model=TopicRead, status_code=CREATED, summary="Новая тема")
 def create_topic(data: TopicCreate, user: CurrentUser, db: DbSession):
     return learning.topic_read(learning.create_topic(db, user, data))
+
+
+@topics.get("/{topic_id}", response_model=TopicRead, summary="Одна тема")
+def read_topic(topic_id: int, user: CurrentUser, db: DbSession):
+    return learning.topic_read(learning.topic_or_404(db, topic_id, user))
 
 
 @topics.patch("/{topic_id}", response_model=TopicRead,
@@ -220,17 +231,17 @@ def delete_example(word_id: int, example_id: int, user: CurrentUser, db: DbSessi
 @practice.post("/", response_model=PracticeRead,
                summary="«Повторить»: продолжить незаконченную сессию или начать новую")  # fmt: skip
 def start_practice(data: PracticeStart, user: CurrentUser, db: DbSession):
-    session, resumed = learning.start_practice(db, user, data)
-    return learning.practice_read(db, session, resumed)
+    session, resumed = practice_service.start_practice(db, user, data)
+    return practice_service.practice_read(db, session, resumed)
 
 
 @practice.get("/{practice_id}", response_model=PracticeRead, summary="Текущая карточка сессии")
 def read_practice(practice_id: int, user: CurrentUser, db: DbSession):
-    return learning.practice_read(db, get_owned_or_404(db, Practice, practice_id, user))
+    return practice_service.practice_read(db, get_owned_or_404(db, Practice, practice_id, user))
 
 
 @practice.post("/{practice_id}/answer", response_model=PracticeRead,
                summary="«Помню» или «Ещё раз» для текущей карточки")  # fmt: skip
 def answer(practice_id: int, data: PracticeAnswer, user: CurrentUser, db: DbSession):
     session = get_owned_or_404(db, Practice, practice_id, user)
-    return learning.answer(db, session, data.card_id, data.result)
+    return practice_service.answer(db, session, data.card_id, data.result)

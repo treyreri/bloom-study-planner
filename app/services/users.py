@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.core.security import hash_password, verify_password
 from app.models.user import Profile, User
-from app.schemas.user import ProfileUpdate, UserCreate
+from app.schemas.user import PasswordChange, ProfileUpdate, UserCreate
 from app.services import files
 
 LAST_ACTIVE_INTERVAL = timedelta(hours=1)
@@ -52,6 +52,20 @@ def authenticate(db: Session, login: str, password: str) -> User | None:
     if user is None or not verify_password(password, user.hashed_password):
         return None
     return user
+
+
+def change_password(db: Session, user: User, data: PasswordChange) -> None:
+    """Checks the current password, then stores the new one (same rules as registration)."""
+    if not verify_password(data.current_password, user.hashed_password):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="Текущий пароль указан неверно.")
+    lowered = data.password.lower()
+    if user.username.lower() in lowered or (user.email and lowered in user.email.lower()):
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST,
+            detail="Пароль слишком похож на имя пользователя или email.",
+        )
+    user.hashed_password = hash_password(data.password)
+    db.commit()
 
 
 def touch_last_active(db: Session, user: User) -> None:

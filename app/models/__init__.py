@@ -10,12 +10,13 @@ from app.models.goals import Goal, GoalStatus, Milestone, MilestoneStatus
 from app.models.habits import Habit, HabitCheck
 from app.models.journal import JournalEntry, JournalPhoto, Tag
 from app.models.learning import Example, Language, Practice, Term, Topic, Track, Word
+from app.models.letters import Letter
 from app.models.planner import MonthPlan, Priority, Quote, Task
 from app.models.routines import Routine, RoutineRun, RoutineStep
 from app.models.study import Deadline, DeadlineKind, ScheduleSlot, Subject
 from app.models.user import Profile, User
 from app.models.wishlist import WishCategory, WishItem, WishStatus
-from app.models.writing import Letter, Prompt, PromptSeen, WritingEntry
+from app.models.writing import Prompt, PromptSeen, WritingEntry
 
 __all__ = [
     "Application", "DocumentItem", "BagItem", "SubjectItem",

@@ -38,6 +38,21 @@ class UserCreate(BaseModel):
         return self
 
 
+class PasswordChange(BaseModel):
+    current_password: str = Field(max_length=128, examples=["sakura-2026"])
+    password: str = Field(min_length=MIN_PASSWORD_LENGTH, max_length=128, examples=["moon-2027"])
+    password2: str = Field(examples=["moon-2027"])
+
+    @model_validator(mode="after")
+    def check_passwords(self) -> "PasswordChange":
+        # same rules as registration; similarity to username/email is checked in the service
+        if self.password != self.password2:
+            raise ValueError("Пароли не совпадают.")
+        if self.password.isdigit():
+            raise ValueError("Пароль не может состоять только из цифр.")
+        return self
+
+
 class UserRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

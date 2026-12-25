@@ -2,7 +2,7 @@
 // zone and the text leaves this page. A sealed letter shows only its envelope and a lock; at
 // midnight of its date «Открыть письмо» appears, and the text is shown only on that click.
 import { api } from './api.js';
-import { addDays, busy, confirmButton, el, empty, failed, formValues, formatDate, icon, iso, t, toast, today } from './ui.js';
+import { addDays, busy, confirmButton, el, empty, failed, formValues, formatDate, icon, iso, t, toast, today, scrollBehavior } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
 const SITE_TZ = $('letters-page').dataset.tz;
@@ -75,7 +75,7 @@ async function openLetter(id) {
     $('letter-reader-body').textContent = letter.body;
     reader.hidden = false;
     $('letter-empty-side').hidden = true;
-    reader.scrollIntoView({ behavior: 'smooth' });
+    reader.scrollIntoView({ behavior: scrollBehavior() });
     load();
   } catch (error) {
     toast(error.message, 'error');

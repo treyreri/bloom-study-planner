@@ -17,7 +17,7 @@ export function entryCard(entry) {
       el('div', { class: 'small muted', text: formatDate(entry.date, { day: 'numeric', month: 'long', year: 'numeric' }) }),
       entry.text ? el('p', { text: entry.text }) : null,
       el('div', {}, entry.tags.map((tag) => el('span', { class: 'tag', text: `#${tag}` })))),
-    photo ? el('img', { class: 'thumb', src: photo.url, alt: '' }) : el('span'));
+    photo ? el('img', { class: 'thumb', src: photo.url, alt: '', 'aria-hidden': 'true' }) : el('span'));
 }
 
 async function loadEntries() {

@@ -1,7 +1,7 @@
 // Universities (§3.10): one card per application, nearest not-submitted first, own checklist inside.
 // Ticks mean «document ready»; only the «Заявка подана» button records the submission.
 import { api } from './api.js';
-import { busy, confirmButton, el, empty, failed, formValues, formatDate, heartButton, icon, locale, t, toast } from './ui.js';
+import { busy, confirmButton, el, empty, failed, formValues, formatDate, heartButton, icon, locale, t, toast, scrollBehavior } from './ui.js';
 import { progressBar } from './goals.js';
 
 const $ = (id) => document.getElementById(id);
@@ -145,7 +145,7 @@ $('app-form').addEventListener('submit', (event) => {
     filter = 'open';
     document.querySelectorAll('[data-filter]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.filter === 'open')));
     await load();
-    $('app-detail').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('app-detail').scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
   });
 });
 
