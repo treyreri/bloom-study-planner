@@ -1,3 +1,4 @@
+import PixelIcon from '../components/PixelIcon.jsx';
 /* To-do List page (/tasks/) */
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -81,7 +82,7 @@ export default function Tasks() {
     searchTimer.current = setTimeout(() => load(), 300);
   }
 
-  const quickAdd = useQuickAdd({ onCreated: () => { toast(t('tasks.added')); load(); } });
+  const quickAdd = useQuickAdd({ onCreated: () => { toast(t('tasks.added'), 'info', null, 'tulip'); load(); } });
 
   useEffect(() => {
     addRef.current.elements.date.value = iso(today());
@@ -100,8 +101,8 @@ export default function Tasks() {
   else if (list.state === 'error') content = <Failed error={list.error} />;
   else if (!list.count) {
     content = view === 'overdue'
-      ? <Empty icon="🎉">{t('tasks.noOverdue')}</Empty>
-      : <Empty icon="🌱">{t('tasks.empty')}</Empty>;
+      ? <Empty icon="bouquet">{t('tasks.noOverdue')}</Empty>
+      : <Empty icon="seedling">{t('tasks.empty')}</Empty>;
   } else {
     content = list.tasks.map((task) => (
       <TaskItem key={`${list.round}-${task.id}`} task={task} isDone={task.is_done} onChange={onChange}
@@ -113,7 +114,7 @@ export default function Tasks() {
     <>
       <div id="tasks-page">
         <div className="page-head">
-          <h1>To-do List 🌷</h1>
+          <h1>To-do List <PixelIcon name="tulip" /></h1>
           <p className="muted" id="tasks-summary" aria-live="polite">
             {list.count === null ? '' : t('tasks.count', { count: list.count })}
           </p>

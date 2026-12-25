@@ -1,0 +1,50 @@
+{% extends "app.html" %}
+{% from "macros/pixel.html" import pixel %}
+{% block title %}Gentle Reset{% endblock %}
+{% block content %}
+<div class="reset-wizard">
+  <div class="reset-hello">
+    {{ pixel("penguin", 96, t('reset.penguin')) }}
+    <div class="bubble"><p><strong>{{ t('reset.hello') }}</strong></p>
+      <p class="small">{{ t('reset.helloText') }}</p></div>
+  </div>
+  <ol class="reset-steps" aria-label="{{ t('reset.steps') }}">
+    <li data-step-dot="1" aria-current="step">{{ t('reset.stepTasks') }}</li>
+    <li data-step-dot="2">{{ t('reset.stepHabits') }}</li>
+    <li data-step-dot="3">{{ t('reset.stepPlan') }}</li>
+  </ol>
+
+  <section class="card" data-step="1" aria-labelledby="rs-tasks-title">
+    <h2 id="rs-tasks-title">{{ t('reset.overdue') }}</h2>
+    <p class="small muted">{{ t('reset.overdueText') }}</p>
+    <div class="routine-actions" id="rs-bulk">
+      <label for="rs-date" class="small">{{ t('reset.moveDate') }}</label>
+      <input type="date" class="input" id="rs-date">
+      <button type="button" class="btn small" data-bulk="move">{{ t('reset.moveAll') }}</button>
+      <button type="button" class="btn ghost small" data-bulk="delete">{{ t('reset.deleteAll') }}</button>
+    </div>
+    <ul class="list" id="rs-tasks"></ul>
+    <div class="dialog-actions"><button type="button" class="btn" data-next="2">{{ t('reset.next') }}</button></div>
+  </section>
+
+  <section class="card" data-step="2" aria-labelledby="rs-habits-title" hidden>
+    <h2 id="rs-habits-title">{{ t('reset.stepHabits') }}</h2>
+    <p class="small muted">{{ t('reset.habitsText') }}</p>
+    <ul class="list" id="rs-habits"></ul>
+    <div class="dialog-actions"><button type="button" class="btn ghost" data-next="1">{{ t('reset.back') }}</button><button type="button" class="btn" data-next="3">{{ t('reset.next') }}</button></div>
+  </section>
+
+  <section class="card" data-step="3" aria-labelledby="rs-plan-title" hidden>
+    <h2 id="rs-plan-title">{{ t('reset.planTitle') }}</h2>
+    <p>{{ t('reset.planText') }}</p>
+    <div class="routine-actions">
+      <a class="btn ghost" href="/month/">{{ t('reset.monthPlan') }}</a>
+      <a class="btn ghost" href="/goals/">{{ t('goals.title') }}</a>
+      <a class="btn ghost" href="/habits/">{{ t('reset.stepHabits') }}</a>
+    </div>
+    <div class="dialog-actions"><button type="button" class="btn ghost" data-next="2">{{ t('reset.back') }}</button><button type="button" class="btn" id="rs-finish">{{ t('reset.finish') }}</button></div>
+  </section>
+  <p style="text-align:center"><button type="button" class="btn ghost small" id="rs-skip">{{ t('reset.skip') }}</button></p>
+</div>
+{% endblock %}
+{% block page_scripts %}<script type="module" src="/static/js/reset.js?v={{ static_version() }}"></script>{% endblock %}

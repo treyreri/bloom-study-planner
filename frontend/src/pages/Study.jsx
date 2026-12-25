@@ -1,3 +1,4 @@
+import PixelIcon from '../components/PixelIcon.jsx';
 /* Study (/study/): subjects, deadlines with countdown, weekly schedule */
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -29,7 +30,7 @@ function useEditableForm({ endpoint, addLabel, toValues, fill, afterSave }) {
       const body = toValues(formValues(formRef.current));
       if (editingId) await api(`${endpoint}${editingId}/`, { method: 'PATCH', body });
       else await api(endpoint, { method: 'POST', body });
-      toast(i18n.t(editingId ? 'common.saved' : 'common.added'));
+      toast(i18n.t(editingId ? 'common.saved' : 'common.added'), 'info', null, editingId ? 'heart' : 'tulip');
       stopEdit();
       await afterSave();
     });
@@ -53,7 +54,7 @@ function DeleteButton({ label, url, after }) {
   const { t } = useTranslation();
   return (
     <ConfirmButton className="icon-btn delete" aria-label={t('common.deleteItem', { name: label })} title={t('common.delete')}
-      action={async () => { await api(url, { method: 'DELETE' }); toast(t('common.deleted')); await after(); }}>✕</ConfirmButton>
+      action={async () => { await api(url, { method: 'DELETE' }); toast(t('common.deleted')); await after(); }}><PixelIcon name="close" /></ConfirmButton>
   );
 }
 
@@ -130,7 +131,7 @@ export default function Study() {
     event.preventDefault();
     slotBusy.run(async () => {
       await api('schedule/', { method: 'POST', body: formValues(slotForm.current) });
-      toast(t('study.slotAdded'));
+      toast(t('study.slotAdded'), 'info', null, 'books');
       await loadSchedule();
     });
   }
@@ -140,7 +141,7 @@ export default function Study() {
   let subjectList = null;
   if (subjectsError) subjectList = <Failed error={subjectsError} />;
   else if (subjects && !subjects.length) {
-    subjectList = <Empty icon="📚">{t('study.noSubjects')}</Empty>;
+    subjectList = <Empty icon="books">{t('study.noSubjects')}</Empty>;
   } else if (subjects) {
     subjectList = subjects.map((s) => (
       <li key={s.id}>
@@ -149,7 +150,7 @@ export default function Study() {
           <div>{s.name}</div>
           <div className="small muted">{[s.teacher, s.room && t('common.room', { room: s.room })].filter(Boolean).join(' · ')}</div>
         </div>
-        <button type="button" className="icon-btn" aria-label={t('common.editItem', { name: s.name })} onClick={() => subjectEditor.startEdit(s)}>✎</button>
+        <button type="button" className="icon-btn" aria-label={t('common.editItem', { name: s.name })} onClick={() => subjectEditor.startEdit(s)}><PixelIcon name="edit" /></button>
         <DeleteButton label={s.name} url={`subjects/${s.id}/`} after={loadAll} />
       </li>
     ));
@@ -161,7 +162,7 @@ export default function Study() {
 
   let deadlineList = null;
   if (deadlines?.error) deadlineList = <Failed error={deadlines.error} />;
-  else if (deadlines && !deadlines.all.length) deadlineList = <Empty icon="🎈">{t('study.noDeadlines')}</Empty>;
+  else if (deadlines && !deadlines.all.length) deadlineList = <Empty icon="cloud">{t('study.noDeadlines')}</Empty>;
   else if (deadlines) {
     deadlineList = deadlines.all.map((d) => (
       <li key={d.id} style={d.days_left < 0 ? { opacity: '.5' } : undefined}>
@@ -174,7 +175,7 @@ export default function Study() {
             <span className="small muted">{`${formatDate(d.due_date)} · ${countdownText(d, t)}`}</span>
           </div>
         </div>
-        <button type="button" className="icon-btn" aria-label={t('common.editItem', { name: d.title })} onClick={() => deadlineEditor.startEdit(d)}>✎</button>
+        <button type="button" className="icon-btn" aria-label={t('common.editItem', { name: d.title })} onClick={() => deadlineEditor.startEdit(d)}><PixelIcon name="edit" /></button>
         <DeleteButton label={d.title} url={`deadlines/${d.id}/`} after={loadDeadlines} />
       </li>
     ));
@@ -198,7 +199,7 @@ export default function Study() {
               </div>
               <DeleteButton label={s.subject_name} url={`schedule/${s.id}/`} after={loadSchedule} />
             </div>
-          )) : <p className="small muted" style={{ textAlign: 'center' }}>{t('study.free')}</p>}
+          )) : <p className="small muted" style={{ textAlign: 'center' }}>{t('study.free')} <PixelIcon name="stem" /></p>}
         </div>
       );
     });
@@ -207,7 +208,7 @@ export default function Study() {
   return (
     <>
       <div className="page-head">
-        <h1>Study 📚</h1>
+        <h1>Study <PixelIcon name="books" /></h1>
         <nav className="chips" aria-label={t('study.sections')}>
           <a className="chip" href="#subjects">{t('study.subjects')}</a>
           <a className="chip" href="#deadlines">{t('study.deadlines')}</a>
@@ -249,7 +250,7 @@ export default function Study() {
         </section>
 
         <section className="panel" id="deadlines" aria-labelledby="deadlines-title">
-          <h2 id="deadlines-title">{t('study.deadlinesTitle')}</h2>
+          <h2 id="deadlines-title">{t('study.deadlinesTitle')} <PixelIcon name="clock" /></h2>
           <div id="upcoming" style={{ marginBottom: '10px' }}>
             {deadlines?.upcoming?.map((d) => (
               <p key={d.id} className="countdown" style={{ margin: '0 0 4px' }}>
@@ -261,7 +262,7 @@ export default function Study() {
                       <span className="num" style={{ color: 'var(--accent)', fontWeight: 700 }}>{d.days_left}</span>
                       {t('study.upcomingAfter', { count: d.days_left, kind: t(`kinds.${d.kind}`), subject: d.subject_name })}
                     </>
-                  )}
+                  )} <PixelIcon name={d.days_left === 0 ? 'rose' : 'tulip'} />
               </p>
             ))}
           </div>

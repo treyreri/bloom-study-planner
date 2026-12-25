@@ -1,0 +1,43 @@
+{% extends "app.html" %}
+{% from "macros/pixel.html" import icon, pixel %}
+{% block title %}Brain Dump{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Brain Dump {{ pixel("braindump", 48) }}</h1>
+  </div>
+</div>
+<section class="card">
+  <form id="dump-form" novalidate>
+    <div class="capsule">
+      <label for="dump-text" class="visually-hidden">{{ t('braindump.note') }}</label>
+      <input type="text" id="dump-text" name="text" maxlength="2000" placeholder="{{ t('braindump.note') }}" autocomplete="off">
+      <button type="submit" class="btn">{{ t('braindump.write') }}</button>
+    </div>
+    <p class="form-error" role="alert"></p>
+  </form>
+  <ul class="list" id="dump-list" style="margin-top:12px"></ul>
+</section>
+<dialog id="convert-dialog" aria-labelledby="convert-title">
+  <form id="convert-form" novalidate>
+    <h2 id="convert-title">{{ t('braindump.convertTo.task') }}</h2>
+    <input type="hidden" name="type">
+    <div class="field"><label for="convert-name">{{ t('common.title') }}</label><input class="input" type="text" id="convert-name" name="title" maxlength="200"></div>
+    <div class="field-row" data-for="task">
+      <div class="field"><label for="convert-date">{{ t('common.date') }}</label><input class="input" type="date" id="convert-date" name="date"></div>
+      <div class="field"><label for="convert-priority">{{ t('common.priority') }}</label>
+        <select class="input" id="convert-priority" name="priority">{% for p in ['low', 'mid', 'high'] %}<option value="{{ p }}"{% if p == 'mid' %} selected{% endif %}>{{ t('priority.' ~ p) }}</option>{% endfor %}</select></div>
+    </div>
+    <div class="field" data-for="idea"><label for="convert-category">{{ t('braindump.category') }}</label>
+      <select class="input" id="convert-category" name="category">
+        {% for c in ['idea', 'wish', 'experience', 'skill', 'book', 'place', 'thing'] %}<option value="{{ c }}">{{ t('wishlist.categories.' ~ c) }}</option>{% endfor %}
+      </select></div>
+    <p class="form-error" role="alert"></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn ghost" data-close>{{ t('common.cancel') }}</button>
+      <button type="submit" class="btn">{{ t('braindump.convert') }}</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}
+{% block page_scripts %}<script type="module" src="/static/js/braindump.js?v={{ static_version() }}"></script>{% endblock %}

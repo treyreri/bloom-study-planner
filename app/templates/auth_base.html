@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "macros/pixel.html" import icon %}
+{% block body %}
+<div class="public">
+<header class="public-top">
+  <a class="brand" href="/"><img src="/static/img/hearts/heart-mid.svg" alt=""> Mooni</a>
+  <nav>{% include "macros/lang_switch.html" %}</nav>
+</header>
+<main class="auth-wrap" id="main">
+  <div class="card auth-card">
+    {% block card %}{% endblock %}
+  </div>
+</main>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/auth.js?v={{ static_version() }}"></script>{% endblock %}

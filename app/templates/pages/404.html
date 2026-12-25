@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "macros/pixel.html" import pixel %}
+{% block title %}{{ t('notFound.title') }}{% endblock %}
+{% block body_class %}public{% endblock %}
+{% block body %}
+<header class="public-top">
+  <a class="brand" href="/"><img src="/static/img/hearts/heart-mid.svg" alt=""> Mooni</a>
+  <nav>{% include "macros/lang_switch.html" %}</nav>
+</header>
+<main id="main" class="error-page">
+  {{ pixel("penguin", 128) }}
+  <p class="code">404</p>
+  <h1>{{ t('notFound.heading') }}</h1>
+  <p class="muted">{{ t('notFound.text') }}</p>
+  <a class="btn" href="{{ '/today/' if user else '/' }}">{{ t('notFound.toToday') if user else t('notFound.home') }}</a>
+</main>
+{% endblock %}

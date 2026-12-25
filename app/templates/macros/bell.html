@@ -1,0 +1,15 @@
+{# Notification bell of the Today page (old components/Notifications.jsx); filled by static/js/bell.js #}
+{% from "macros/pixel.html" import icon %}
+<div class="bell" id="bell">
+  <button type="button" class="bell-btn" id="bell-btn" aria-expanded="false" aria-controls="notif-menu" aria-label="{{ t('notifications.bell') }}" title="{{ t('notifications.bell') }}">
+    <span class="bell-icon" aria-hidden="true">{{ icon("bell") }}</span>
+    <span class="bell-badge" id="bell-badge" aria-hidden="true" hidden></span>
+  </button>
+  <div class="notif-pop" id="notif-menu" hidden>
+    <section class="card notif-menu" aria-labelledby="notif-title">
+      <h2 id="notif-title">{{ t('notifications.title') }} {{ icon("bell") }}</h2>
+      <div class="notif-scroll" id="notif-scroll"></div>
+    </section>
+  </div>
+</div>
+<script type="module" src="/static/js/bell.js?v={{ static_version() }}"></script>

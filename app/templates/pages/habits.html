@@ -1,0 +1,30 @@
+{% extends "app.html" %}
+{% from "macros/pixel.html" import icon, month_picker %}
+{% block title %}{{ t('habits.title') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Habits {{ icon("stars") }}</h1><a class="small" href="/routines/">{{ t('habits.routinesLink') }}</a></div>
+  {{ month_picker() }}
+</div>
+<section class="card" aria-labelledby="new-habit-title">
+  <h2 id="new-habit-title" class="visually-hidden">{{ t('habits.newHabit') }}</h2>
+  <form id="habit-form" novalidate>
+    <div class="capsule">
+      <div class="habit-picker">
+        <span id="habit-icon-preview" aria-hidden="true"></span>
+        <label for="habit-emoji" class="visually-hidden">{{ t('habits.emoji') }}</label>
+        <select id="habit-emoji" name="emoji"></select>
+      </div>
+      <label for="habit-title" class="visually-hidden">{{ t('habits.habitTitle') }}</label>
+      <input type="text" id="habit-title" name="title" maxlength="100" placeholder="{{ t('habits.placeholder') }}" autocomplete="off">
+      <button type="submit" class="btn">{{ t('habits.add') }}</button>
+    </div>
+    <p class="form-error" role="alert"></p>
+  </form>
+</section>
+<section class="panel" aria-labelledby="grid-title" style="margin-top:16px">
+  <h2 id="grid-title" class="visually-hidden">{{ t('habits.grid') }}</h2>
+  <div class="scroll-x" id="habit-grid"></div>
+</section>
+{% endblock %}
+{% block page_scripts %}<script type="module" src="/static/js/habits.js?v={{ static_version() }}"></script>{% endblock %}

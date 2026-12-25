@@ -1,3 +1,4 @@
+import PixelIcon, { HabitIcon, HabitPicker } from '../components/PixelIcon.jsx';
 /* Habit tracker (/habits/): month grid of heart checkboxes + streaks */
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -20,8 +21,8 @@ function HabitRow({ habit, days, todayIso, reload }) {
   return (
     <tr className={habit.is_active ? '' : 'inactive'}>
       <th className="name" scope="row">
-        <div>{habit.emoji} {habit.title}</div>
-        <div className="streak small">{streak ? t('habits.streak', { count: streak }) : ''}</div>
+        <div><HabitIcon value={habit.emoji} /> {habit.title}</div>
+        <div className="streak small">{streak ? <><PixelIcon name="fire" /> {t('habits.streak', { count: streak })}</> : ''}</div>
       </th>
       {days.map((d) => (
         <td key={d}>
@@ -42,9 +43,9 @@ function HabitRow({ habit, days, todayIso, reload }) {
           title={t(habit.is_active ? 'habits.archive' : 'habits.unarchive')}
           aria-label={`${t(habit.is_active ? 'habits.archive' : 'habits.unarchiveShort')}: ${habit.title}`}
           onClick={toggleActive}
-        >{habit.is_active ? '🗄' : '↺'}</button>
+        ><PixelIcon name={habit.is_active ? 'archive' : 'back'} /></button>
         <ConfirmButton className="icon-btn delete" title={t('common.delete')} aria-label={t('common.deleteItem', { name: habit.title })}
-          action={async () => { await api(`habits/${habit.id}/`, { method: 'DELETE' }); toast(t('habits.deleted')); reload(); }}>✕</ConfirmButton>
+          action={async () => { await api(`habits/${habit.id}/`, { method: 'DELETE' }); toast(t('habits.deleted')); reload(); }}><PixelIcon name="close" /></ConfirmButton>
       </td>
     </tr>
   );
@@ -90,7 +91,7 @@ export default function Habits() {
     run(async () => {
       await api('habits/', { method: 'POST', body: values });
       form.elements.title.value = '';
-      toast(t('habits.added'));
+      toast(t('habits.added'), 'info', null, 'stars');
       load();
     });
   }
@@ -108,7 +109,7 @@ export default function Habits() {
   if (grid.state === 'loading') content = <Loading />;
   else if (grid.state === 'error') content = <Failed error={grid.error} />;
   else if (!grid.data.habits.length) {
-    content = <Empty icon="✨">{t('habits.empty')}</Empty>;
+    content = <Empty icon="watering">{t('habits.empty')}</Empty>;
   } else {
     const { data } = grid;
     const todayIso = iso(today());
@@ -134,11 +135,11 @@ export default function Habits() {
   return (
     <>
       <div className="page-head">
-        <h1>Habits ✨</h1>
+        <h1>Habits <PixelIcon name="stars" /></h1>
         <div className="chips" role="group" aria-label={t('common.monthPick')}>
-          <button type="button" className="chip" id="prev-month" aria-label={t('common.prevMonth')} onClick={() => shift(-1)}>←</button>
+          <button type="button" className="chip" id="prev-month" aria-label={t('common.prevMonth')} onClick={() => shift(-1)}><PixelIcon name="left" /></button>
           <strong id="month-label" aria-live="polite" style={{ minWidth: '9em', textAlign: 'center', alignSelf: 'center' }}>{label ? `${monthName(label.month)} ${label.year}` : ''}</strong>
-          <button type="button" className="chip" id="next-month" aria-label={t('common.nextMonth')} onClick={() => shift(1)}>→</button>
+          <button type="button" className="chip" id="next-month" aria-label={t('common.nextMonth')} onClick={() => shift(1)}><PixelIcon name="right" /></button>
         </div>
       </div>
 
@@ -147,10 +148,7 @@ export default function Habits() {
         <form id="habit-form" noValidate onSubmit={addHabit}>
           <div className="capsule">
             <label htmlFor="habit-emoji" className="visually-hidden">{t('habits.emoji')}</label>
-            <select id="habit-emoji" name="emoji" style={{ flex: '0 0 auto', width: 'auto', border: 0, background: 'transparent', borderRadius: '999px' }}>
-              <option>🌷</option><option>💧</option><option>🏃‍♀️</option><option>📖</option>
-              <option>🇫🇷</option><option>🧘‍♀️</option><option>🍎</option><option>😴</option><option>✍️</option>
-            </select>
+            <HabitPicker />
             <label htmlFor="habit-title" className="visually-hidden">{t('habits.habitTitle')}</label>
             <input type="text" id="habit-title" name="title" maxLength="150" placeholder={t('habits.placeholder')} autoComplete="off" />
             <button type="submit" className="btn" disabled={busy}>{t('habits.add')}</button>

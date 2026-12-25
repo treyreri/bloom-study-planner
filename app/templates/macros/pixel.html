@@ -1,0 +1,25 @@
+{# Pixel-art helpers. icon(): original 24×24 icons; sprite(): symbols from the generated sprite sheets. #}
+
+{% macro icon(name, label="", cls="") -%}
+<img class="pixel {{ cls }}" data-pixel="{{ name }}" src="/static/img/pixel-icons/{{ name }}.svg" alt="{{ label }}" width="24" height="24" draggable="false">
+{%- endmacro %}
+
+{% macro pixel(name, size=48, label="") -%}
+<img class="sprite sprite-{{ size }}" src="/static/img/pixel/{{ name }}.svg" alt="{{ label }}" width="{{ size }}" height="{{ size }}" draggable="false"{% if not label %} aria-hidden="true"{% endif %}>
+{%- endmacro %}
+
+{% macro flower(code, stage="bloom", size=64, label="") -%}
+<img class="sprite sprite-{{ size }}" src="/static/img/flowers/{{ code }}/{{ stage }}.svg" alt="{{ label }}" width="{{ size }}" height="{{ size }}" draggable="false"{% if not label %} aria-hidden="true"{% endif %}>
+{%- endmacro %}
+
+{% macro empty(text, sprite="penguin") -%}
+<div class="empty-state">{{ pixel(sprite, 72) }}<p>{{ text }}</p></div>
+{%- endmacro %}
+
+{% macro month_picker() -%}
+<div class="chips" role="group" aria-label="{{ t('common.monthPick') }}">
+  <button type="button" class="chip" id="prev-month" aria-label="{{ t('common.prevMonth') }}">{{ icon("left") }}</button>
+  <strong id="month-label" aria-live="polite" style="min-width:9em;text-align:center;align-self:center"></strong>
+  <button type="button" class="chip" id="next-month" aria-label="{{ t('common.nextMonth') }}">{{ icon("right") }}</button>
+</div>
+{%- endmacro %}

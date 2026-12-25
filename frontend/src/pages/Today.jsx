@@ -1,3 +1,4 @@
+import PixelIcon, { HabitIcon } from '../components/PixelIcon.jsx';
 /* Today dashboard (/today/): everything comes from GET /api/v1/dashboard/ */
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -15,17 +16,17 @@ function greetingFor(data, t) {
 
 function Deadline({ deadline }) {
   const { t } = useTranslation();
-  if (!deadline) return <Empty icon="🎈">{t('today.noDeadlines')}</Empty>;
+  if (!deadline) return <Empty icon="cloud">{t('today.noDeadlines')}</Empty>;
   const subject = deadline.subject_name;
   return (
     <>
       {deadline.days_left === 0
-        ? <p className="countdown">{t('today.deadlineToday', { kind: t(`kinds.${deadline.kind}`), subject })}</p>
+        ? <p className="countdown">{t('today.deadlineToday', { kind: t(`kinds.${deadline.kind}`), subject })} <PixelIcon name="rose" /></p>
         : (
           <p className="countdown">
             {t('today.countdownBefore', { kind: t(`kindsGenitive.${deadline.kind}`), subject })}
             <span className="big">{deadline.days_left}</span>
-            {t('today.countdownAfter', { count: deadline.days_left, kind: t(`kinds.${deadline.kind}`), subject })}
+            {t('today.countdownAfter', { count: deadline.days_left, kind: t(`kinds.${deadline.kind}`), subject })} <PixelIcon name="tulip" />
           </p>
         )}
       <span className="badge dot" style={{ '--dot': deadline.subject_color }}>{deadline.title}</span>
@@ -48,8 +49,8 @@ function HabitRow({ habit }) {
           setStreak(result.streak);
         }}
       />
-      <span className="grow">{habit.emoji} {habit.title}</span>
-      <span className="streak small">{streak ? `🔥 ${streak}` : ''}</span>
+      <span className="grow"><HabitIcon value={habit.emoji} /> {habit.title}</span>
+      <span className="streak small">{streak ? <><PixelIcon name="fire" /> {streak}</> : ''}</span>
     </li>
   );
 }
@@ -106,7 +107,7 @@ export default function Today() {
   let taskList;
   if (error) taskList = <Failed error={error} />;
   else if (!data) taskList = <Loading />;
-  else if (!tasks.length) taskList = <Empty icon="🌱">{t('today.noTasks')}</Empty>;
+  else if (!tasks.length) taskList = <Empty icon="seedling">{t('today.noTasks')}</Empty>;
   else {
     taskList = tasks.map((task) => (
       <TaskItem key={task.id} task={task} isDone={task.is_done} onChange={onChange} showDate={false}
@@ -118,12 +119,12 @@ export default function Today() {
     <>
       <div className="page-head">
         <div>
-          <h1 id="greeting">{data ? greetingFor(data, t) : t('today.hello')}</h1>
+          <h1 id="greeting">{data ? greetingFor(data, t) : t('today.hello')} <PixelIcon name="tulip" /></h1>
           <p className="muted" id="today-date">
             {data ? formatDate(data.date, { weekday: 'long', day: 'numeric', month: 'long' }) : ''}
           </p>
         </div>
-        <Link className="btn" to="/focus/?start=1">{t('today.startPomodoro')}</Link>
+        <Link className="btn" to="/focus/?start=1">{t('today.startPomodoro')} <PixelIcon name="tomato" /></Link>
       </div>
 
       {/* Order follows TZ 3.9: quote, today's tasks, deadline, habits, flower, pomodoro */}
@@ -136,13 +137,13 @@ export default function Today() {
                   <p>{`«${data.quote.text}»`}</p>
                   {data.quote.author && <footer>— {data.quote.author}</footer>}
                 </>
-              ) : <p className="loading">{t('common.loading')}</p>}
+              ) : <p className="loading">{t('common.loading')} <PixelIcon name="seedling" /></p>}
             </blockquote>
           </section>
 
           <section className="card" aria-labelledby="tasks-title">
             <div className="panel-head">
-              <h2 id="tasks-title">{t('today.tasksTitle')}</h2>
+              <h2 id="tasks-title">{t('today.tasksTitle')} <PixelIcon name="heart" /></h2>
               <span className="muted small" id="tasks-count">{tasks.length ? t('today.tasksCount', { done, total: tasks.length }) : ''}</span>
             </div>
             <form id="today-add" noValidate onSubmit={quickAdd.onSubmit}>
@@ -161,38 +162,38 @@ export default function Today() {
           <section className="panel" aria-labelledby="deadline-title">
             <div className="panel-head">
               <h2 id="deadline-title">{t('today.deadlineTitle')}</h2>
-              <Link className="small" to="/study/#deadlines">{t('today.all')}</Link>
+              <Link className="small" to="/study/#deadlines">{t('today.all')} <PixelIcon name="right" /></Link>
             </div>
             <div id="deadline">{data && <Deadline deadline={data.next_deadline} />}</div>
           </section>
 
           <section className="panel" aria-labelledby="habits-title">
             <div className="panel-head">
-              <h2 id="habits-title">{t('today.habitsTitle')}</h2>
-              <Link className="small" to="/habits/">{t('today.tracker')}</Link>
+              <h2 id="habits-title">{t('today.habitsTitle')} <PixelIcon name="stars" /></h2>
+              <Link className="small" to="/habits/">{t('today.tracker')} <PixelIcon name="right" /></Link>
             </div>
             <ul className="list" id="today-habits">
               {data && (data.habits_today.length
                 ? data.habits_today.map((habit) => <HabitRow key={habit.id} habit={habit} />)
-                : <li className="muted">{t('today.noHabits')} <Link to="/habits/">{t('today.create')}</Link></li>)}
+                : <li className="muted"><PixelIcon name="watering" /> {t('today.noHabits')} <Link to="/habits/">{t('today.create')}</Link></li>)}
             </ul>
           </section>
 
           <section className="panel" aria-labelledby="flower-title">
             <div className="panel-head">
               <h2 id="flower-title">{t('today.flowerTitle')}</h2>
-              <Link className="small" to="/month/">{t('today.monthLink')}</Link>
+              <Link className="small" to="/month/">{t('today.monthLink')} <PixelIcon name="right" /></Link>
             </div>
             <div id="flower">{flower && <Flower key={flower.round} {...flower} />}</div>
           </section>
 
           <section className="panel" aria-labelledby="focus-title">
-            <h2 id="focus-title">{t('today.focusTitle')}</h2>
+            <h2 id="focus-title">{t('today.focusTitle')} <PixelIcon name="tomato" /></h2>
             <div className="grid-2" style={{ gridTemplateColumns: '1fr 1fr', marginBottom: '12px' }}>
               <div className="stat"><strong id="focus-today">{data ? data.focus_minutes_today : 0}</strong><span className="muted small">{t('today.minToday')}</span></div>
               <div className="stat"><strong id="focus-week">{data ? data.focus_minutes_week : 0}</strong><span className="muted small">{t('today.minWeek')}</span></div>
             </div>
-            <Link className="btn" style={{ width: '100%' }} to="/focus/?start=1">{t('today.startPomodoro')}</Link>
+            <Link className="btn" style={{ width: '100%' }} to="/focus/?start=1">{t('today.startPomodoro')} <PixelIcon name="tomato" /></Link>
           </section>
         </div>
       </div>

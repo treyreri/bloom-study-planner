@@ -1,3 +1,6 @@
+import PixelIcon from '../components/PixelIcon.jsx';
+import { HeartSvg } from '../components/ui.jsx';
+import { Trans } from 'react-i18next';
 /* My Month (/month/?year=2026&month=11): plan, calendar with hearts, flower, day tasks */
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -81,7 +84,7 @@ export default function Month() {
         ? await api(`months/${planRef.current.id}/`, { method: 'PATCH', body })
         : await api('months/', { method: 'POST', body: { ...body, year, month } });
       planRef.current = saved;
-      toast(t('month.planSaved'));
+      toast(t('month.planSaved'), 'info', null, 'calendar');
       renderPlan(saved, { animate: true });
     });
   }
@@ -196,8 +199,8 @@ export default function Month() {
             <span className="n">{i + 1}</span>
             <span className="dots" aria-hidden="true">
               {Array.from({ length: shown }, (_, n) => (n < info.done
-                ? <span key={n} className="done">♥</span>
-                : <span key={n}>♡</span>))}
+                ? <span key={n} className="done"><HeartSvg filled /></span>
+                : <span key={n}><HeartSvg /></span>))}
               {info.total > 6 && <span>{`+${info.total - 6}`}</span>}
             </span>
           </button>
@@ -215,7 +218,7 @@ export default function Month() {
         <TaskItem key={`${day.round}-${task.id}`} task={task} isDone={task.is_done} onChange={onChange} showDate={false}
           onEdit={(t, cb) => dialog.current.open(t, cb)} />
       ))
-      : <Empty icon="🌱">{t('month.noDayTasks')}</Empty>;
+      : <Empty icon="seedling">{t('month.noDayTasks')}</Empty>;
   }
 
   const formVisible = planLoaded && (!plan || editing);
@@ -224,11 +227,11 @@ export default function Month() {
   return (
     <>
       <div className="page-head">
-        <h1>My Month 🗓️</h1>
+        <h1>My Month <PixelIcon name="calendar" /></h1>
         <div className="chips" role="group" aria-label={t('common.monthPick')}>
-          <button type="button" className="chip" id="prev-month" aria-label={t('common.prevMonth')} onClick={() => shift(-1)}>←</button>
+          <button type="button" className="chip" id="prev-month" aria-label={t('common.prevMonth')} onClick={() => shift(-1)}><PixelIcon name="left" /></button>
           <strong id="month-label" aria-live="polite" style={{ minWidth: '9em', textAlign: 'center', alignSelf: 'center' }}>{label ? `${monthName(label.month)} ${label.year}` : ''}</strong>
-          <button type="button" className="chip" id="next-month" aria-label={t('common.nextMonth')} onClick={() => shift(1)}>→</button>
+          <button type="button" className="chip" id="next-month" aria-label={t('common.nextMonth')} onClick={() => shift(1)}><PixelIcon name="right" /></button>
         </div>
       </div>
 
@@ -236,7 +239,7 @@ export default function Month() {
         <section className="panel span-2" aria-labelledby="calendar-title">
           <h2 id="calendar-title" className="visually-hidden">{t('month.calendar')}</h2>
           <div className="calendar" id="calendar">{cells}</div>
-          <p className="small muted" style={{ margin: '8px 0 0' }}>{t('month.legend')}</p>
+          <p className="small muted" style={{ margin: '8px 0 0' }}><Trans i18nKey="month.legend" components={{ done: <HeartSvg filled />, planned: <HeartSvg /> }} /></p>
         </section>
 
         <div className="grid">
@@ -246,14 +249,14 @@ export default function Month() {
                 <>
                   <div className="panel-head">
                     <h2>{plan.title}</h2>
-                    <button type="button" className="icon-btn" aria-label={t('month.editPlan')} onClick={editPlan}>✎</button>
+                    <button type="button" className="icon-btn" aria-label={t('month.editPlan')} onClick={editPlan}><PixelIcon name="edit" /></button>
                   </div>
-                  {plan.main_goal ? <p>🎯 {plan.main_goal}</p> : <p className="muted">{t('month.noGoal')}</p>}
+                  {plan.main_goal ? <p><PixelIcon name="goal" /> {plan.main_goal}</p> : <p className="muted">{t('month.noGoal')}</p>}
                   <strong className="small">{t('month.focusGoals')}</strong>
                   {plan.focus_goals.length
                     ? <ul style={{ margin: '4px 0 0', paddingLeft: '20px' }}>{plan.focus_goals.map((g, i) => <li key={i}>{g}</li>)}</ul>
                     : <p className="muted small">{t('month.noFocusGoals')}</p>}
-                  {plan.final_stage && <p className="small muted" style={{ marginTop: '8px' }}>{t('month.finished')}</p>}
+                  {plan.final_stage && <p className="small muted" style={{ marginTop: '8px' }}>{t('month.finished')} <PixelIcon name="bouquet" /></p>}
                 </>
               )}
             </div>

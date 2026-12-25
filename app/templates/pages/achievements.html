@@ -1,0 +1,11 @@
+{% extends "app.html" %}
+{% from "macros/pixel.html" import icon %}
+{% block title %}{{ t('achievements.title') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><a class="small" href="/garden/">{{ icon("left") }} {{ t('nav.garden') }}</a><h1>{{ t('achievements.title') }} {{ icon("stars") }}</h1>
+  <p class="muted" id="ach-summary"></p></div>
+</div>
+<div class="achievement-grid" id="achievement-list"></div>
+{% endblock %}
+{% block page_scripts %}<script type="module" src="/static/js/achievements.js?v={{ static_version() }}"></script>{% endblock %}

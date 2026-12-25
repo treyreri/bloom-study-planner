@@ -1,19 +1,20 @@
+import PixelIcon from './PixelIcon.jsx';
 /* Small building blocks with the same markup as the old Bloom.* helpers. */
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { STAGE_EMOJI, stageLabel, toast } from '../lib/bloom.js';
+import { stageLabel, toast } from '../lib/bloom.js';
 
 /** <p class="loading">Загружаем</p> */
 export function Loading({ text }) {
   const { t } = useTranslation();
-  return <p className="loading">{text || t('common.loading')}</p>;
+  return <p className="loading">{text || t('common.loading')} <PixelIcon name="seedling" /></p>;
 }
 
 /** Empty state: big icon + text */
 export function Empty({ icon, children }) {
   return (
     <div className="empty-state">
-      <span className="icon" aria-hidden="true">{icon}</span>{children}
+      <span className="icon" aria-hidden="true"><PixelIcon name={icon} /></span>{children}
     </div>
   );
 }
@@ -56,7 +57,7 @@ const FILLED = pixelPath(isPixel);
 
 export function HeartSvg({ filled }) {
   return (
-    <svg viewBox="0 0 9 8" aria-hidden="true">
+    <svg className="pixel-check" shapeRendering="crispEdges" viewBox="0 0 9 8" aria-hidden="true">
       <path d={filled ? FILLED : OUTLINE} className={filled ? 'fill' : 'outline'} />
       {filled && <path d="M2 1h1v1h-1z" fill="#fff" fillOpacity=".75" />}
     </svg>
@@ -135,7 +136,7 @@ export function Flower({ progress, previousStage }) {
     <>
       <div className="flower">
         <div className={'pot' + (grow ? ' grow' : '')} role="img" aria-label={t('flower.label', { stage: label })}>
-          {STAGE_EMOJI[progress.stage]}
+          <PixelIcon name={progress.stage} />
         </div>
         <strong>{`${label[0].toUpperCase()}${label.slice(1)}`}</strong>
         <span className="muted small">{t('flower.tasks', { done: progress.done, total: progress.total })}</span>
@@ -192,7 +193,7 @@ export function useBusy() {
   return { busy, error, setError, run };
 }
 
-/** <option>s with the user's subjects (the old fillSubjectSelect). */
+/** Native options use localized priority names. */
 export function SubjectOptions({ subjects, emptyLabel }) {
   const { t } = useTranslation();
   return (

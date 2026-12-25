@@ -129,7 +129,7 @@ img { max-width: 100%; }
 }
 .nav-link:hover { background: var(--bg); }
 .nav-link[aria-current="page"] { background: var(--card); color: var(--accent-dark); }
-.nav-link .icon { width: 1.4em; text-align: center; }
+
 
 .sidebar-user {
   margin-top: auto; display: flex; align-items: center; gap: 10px;
@@ -439,8 +439,7 @@ input[type="color"] {
 .empty-state .icon { font-size: 2rem; display: block; margin-bottom: 4px; }
 
 .loading { color: var(--muted); padding: 10px 0; }
-.loading::after { content: " 🌱"; display: inline-block; animation: bob 1s ease-in-out infinite; }
-@keyframes bob { 50% { transform: translateY(-4px); } }
+
 
 .stat { text-align: center; }
 .stat strong { display: block; font-family: var(--font-num); font-size: 1.8rem; color: var(--accent-dark); }
@@ -487,7 +486,8 @@ input[type="color"] {
 .diary-entry dd { margin: 0 0 4px; white-space: pre-line; overflow-wrap: anywhere; }
 
 /* Accent colour picker in profile */
-.accent-picker { display: flex; gap: 10px; flex-wrap: wrap; border: 0; padding: 0; margin: 0 0 12px; }
+#profile-form input[type="file"] { max-width: 100%; }
+.accent-picker { min-width: 0; display: flex; gap: 10px; flex-wrap: wrap; border: 0; padding: 0; margin: 0 0 12px; }
 .accent-picker input { position: absolute; opacity: 0; pointer-events: none; }
 .accent-picker label {
   display: flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; color: var(--text);
@@ -570,3 +570,39 @@ dialog::backdrop { background: rgba(60, 20, 30, .35); }
   .habit-grid th.name { min-width: 118px; max-width: 140px; font-size: .95rem; }
 }
 .more-sheet button.nav-link { color: var(--text); font-size: 1.1rem; justify-content: flex-start; padding: 8px 12px; }
+
+/* Bloom's local pixel illustrations inherit the surrounding type scale. */
+.pixel {
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+  vertical-align: -.2em;
+  image-rendering: pixelated;
+}
+.nav-link .icon, .bottom-nav .icon {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  flex: none;
+}
+.nav-link .pixel, .bottom-nav .pixel, .bell-icon .pixel { width: 24px; height: 24px; }
+[aria-current="page"] .pixel { filter: saturate(1.18); }
+.empty-state .pixel { width: 48px; height: 48px; }
+.pot .pixel { width: 96px; height: 96px; }
+.avatar .pixel { width: 80%; height: 80%; }
+.pixel-check { width: 1em; height: .9em; fill: var(--accent); }
+.pixel-check .fill { fill: var(--accent-dark); }
+.habit-picker { position: relative; display: grid; place-items: center; flex: 0 0 44px; }
+.habit-picker .pixel { width: 28px; height: 28px; }
+.habit-picker select { width: 100%; position: absolute; inset: 0; height: 100%; opacity: 0; cursor: pointer; }
+.habit-picker:focus-within { outline: 2px solid var(--accent); border-radius: 50%; }
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .nav-link .icon, .bottom-nav .icon { transition: transform .18s ease; }
+  .nav-link:hover .icon, .bottom-nav :is(a, button):hover .icon { transform: translateY(-2px); }
+  [data-pixel="heart"]:hover { animation: pixel-hop .3s ease; }
+  [data-pixel="tulip"]:hover, [data-pixel="bloom"]:hover, .pot:hover .pixel,
+  [data-pixel="tomato"]:hover, .btn:hover [data-pixel="tomato"] { animation: pixel-sway .4s ease; }
+}
+@keyframes pixel-hop { 50% { transform: translateY(-3px); } }
+@keyframes pixel-sway { 30% { transform: rotate(-8deg); } 70% { transform: rotate(5deg); } }

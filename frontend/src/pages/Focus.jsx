@@ -1,3 +1,4 @@
+import PixelIcon from '../components/PixelIcon.jsx';
 /* Pomodoro (/focus/): timer, saving sessions, statistics by subject */
 import { useEffect, useRef, useState } from 'react';
 import 'chart.js/auto';
@@ -116,10 +117,10 @@ export default function Focus() {
     if (t.phase === 'work') {
       await saveSession();
       t.phase = 'break';
-      toast(i18n.t('focus.finished'));
+      toast(i18n.t('focus.finished'), 'info', null, 'tea');
     } else {
       t.phase = 'work';
-      toast(i18n.t('focus.breakOver'));
+      toast(i18n.t('focus.breakOver'), 'info', null, 'tulip');
     }
     resetPhase();
   }
@@ -229,13 +230,13 @@ export default function Focus() {
             <span className="num">{minutesText(row.minutes)}</span>
           </li>
         ))
-        : <Empty icon="🍅">{tr('focus.noStats')}</Empty>;
+        : <Empty icon="tomato">{tr('focus.noStats')}</Empty>;
     }
   }
 
   let sessionList = null;
   if (sessions?.error) sessionList = <Failed error={sessions.error} />;
-  else if (sessions && !sessions.length) sessionList = <Empty icon="⏳">{tr('focus.noSessions')}</Empty>;
+  else if (sessions && !sessions.length) sessionList = <Empty icon="clock">{tr('focus.noSessions')}</Empty>;
   else if (sessions) {
     sessionList = sessions.slice(0, 8).map((s) => (
       <li key={s.id}>
@@ -247,7 +248,7 @@ export default function Focus() {
         </span>
         <span className="num small">{tr('focus.minutes', { n: s.duration_min })}</span>
         <ConfirmButton className="icon-btn delete" aria-label={tr('focus.deleteSession')} title={tr('common.delete')}
-          action={async () => { await api(`pomodoro/${s.id}/`, { method: 'DELETE' }); loadSessions(); loadStats(); }}>✕</ConfirmButton>
+          action={async () => { await api(`pomodoro/${s.id}/`, { method: 'DELETE' }); loadSessions(); loadStats(); }}><PixelIcon name="close" /></ConfirmButton>
       </li>
     ));
   }
@@ -263,14 +264,14 @@ export default function Focus() {
   return (
     <>
       <div className="page-head">
-        <h1>Focus ⏳</h1>
+        <h1>Focus <PixelIcon name="clock" /></h1>
       </div>
 
       <div className="grid-2">
         <section className="card" aria-labelledby="timer-title">
           <h2 id="timer-title" className="visually-hidden">{tr('focus.timer')}</h2>
           <div className="chips" role="group" aria-label={tr('focus.mode')} style={{ justifyContent: 'center', marginBottom: '12px' }}>
-            <span className="chip" id="phase-label" aria-live="polite">{tr(t.phase === 'work' ? 'focus.work' : 'focus.break')}</span>
+            <span className="chip" id="phase-label" aria-live="polite">{tr(t.phase === 'work' ? 'focus.work' : 'focus.break')} <PixelIcon name={t.phase === 'work' ? 'tomato' : 'tea'} /></span>
           </div>
           <div className={'timer-ring' + (t.phase === 'break' ? ' break' : '')} id="timer-ring">
             <svg viewBox="0 0 120 120" aria-hidden="true">

@@ -1,0 +1,50 @@
+{% extends "app.html" %}
+{% from "macros/pixel.html" import icon %}
+{% block title %}{{ entry.title }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <a class="small" href="/diary/">{{ icon("left") }} {{ t('diary.back') }}</a>
+    <h1 id="entry-heading">{{ entry.title }}</h1>
+  </div>
+</div>
+<div class="grid-2" id="entry-page" data-id="{{ entry.id }}">
+  <article class="card diary-entry">
+    <p class="muted" id="entry-meta"></p>
+    <div class="entry-text" id="entry-body"></div>
+    <div class="photo-grid" id="entry-photos"></div>
+    <div id="entry-tags"></div>
+    <div class="dialog-actions" style="justify-content:flex-start;margin-top:14px">
+      <button type="button" class="btn ghost" id="entry-edit">{{ icon("edit") }} {{ t('diary.editEntry') }}</button>
+      <label class="btn ghost" for="entry-add-photos" style="cursor:pointer">{{ t('diary.addPhotos') }}</label>
+      <input type="file" id="entry-add-photos" accept="image/jpeg,image/png,image/webp" multiple hidden>
+      <span id="entry-delete-slot"></span>
+    </div>
+    <form id="entry-edit-form" novalidate hidden style="margin-top:14px">
+      <div class="field"><label for="edit-entry-title">{{ t('diary.entryTitle') }}</label><input class="input" type="text" id="edit-entry-title" name="title" maxlength="200" required></div>
+      <div class="field-row">
+        <div class="field"><label for="edit-entry-date">{{ t('common.date') }}</label><input class="input" type="date" id="edit-entry-date" name="date"></div>
+        <div class="field"><label for="edit-entry-tags">{{ t('diary.tags') }}</label><input class="input" type="text" id="edit-entry-tags" name="tags"></div>
+      </div>
+      <fieldset class="mood-picker">
+        <legend>{{ t('diary.mood') }}</legend>
+        {% for n in range(1, 6) %}
+        <input type="radio" id="edit-mood-{{ n }}" name="mood" value="{{ n }}">
+        <label for="edit-mood-{{ n }}" title="{{ t('diary.moods')[n - 1] }}">{{ icon("mood" ~ n, t('diary.moods')[n - 1]) }}</label>
+        {% endfor %}
+      </fieldset>
+      <div class="field"><label for="edit-entry-text">{{ t('diary.text') }}</label><textarea class="input" id="edit-entry-text" name="text" rows="6"></textarea></div>
+      <p class="form-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn ghost" id="entry-edit-cancel">{{ t('common.cancel') }}</button>
+        <button type="submit" class="btn">{{ t('common.save') }}</button>
+      </div>
+    </form>
+  </article>
+  <section class="panel" aria-labelledby="related-title">
+    <h2 id="related-title">{{ t('diary.related') }}</h2>
+    <div id="related-list"></div>
+  </section>
+</div>
+{% endblock %}
+{% block page_scripts %}<script type="module" src="/static/js/entry.js?v={{ static_version() }}"></script>{% endblock %}

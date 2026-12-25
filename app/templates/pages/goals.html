@@ -1,0 +1,34 @@
+{% extends "app.html" %}
+{% from "macros/pixel.html" import pixel %}
+{% block title %}{{ t('goals.title') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>{{ t('goals.title') }} {{ pixel("goals", 48) }}</h1></div>
+</div>
+<div class="grid-2">
+  <section class="card" aria-labelledby="goal-new-title">
+    <h2 id="goal-new-title">{{ t('goals.new') }}</h2>
+    <form id="goal-form" novalidate>
+      <div class="field"><label for="goal-title">{{ t('common.title') }}</label><input class="input" type="text" id="goal-title" name="title" maxlength="200" required></div>
+      <div class="field"><label for="goal-description">{{ t('tasks.description') }}</label><textarea class="input" id="goal-description" name="description" rows="2"></textarea></div>
+      <div class="field-row">
+        <div class="field"><label for="goal-start">{{ t('goals.start') }}</label><input class="input" type="date" id="goal-start" name="start_date"></div>
+        <div class="field"><label for="goal-due">{{ t('goals.due') }}</label><input class="input" type="date" id="goal-due" name="due_date"></div>
+      </div>
+      <p class="form-error" role="alert"></p>
+      <button type="submit" class="btn">{{ t('goals.create') }}</button>
+    </form>
+  </section>
+  <section class="panel" aria-labelledby="goal-list-title">
+    <div class="panel-head">
+      <h2 id="goal-list-title">{{ t('goals.mine') }}</h2>
+      <div class="chips" role="group" aria-label="{{ t('goals.status') }}">
+        <button type="button" class="chip" data-status="active" aria-pressed="true">{{ t('goals.active') }}</button>
+        <button type="button" class="chip" data-status="done" aria-pressed="false">{{ t('goals.done') }}</button>
+      </div>
+    </div>
+    <div id="goal-list"></div>
+  </section>
+</div>
+{% endblock %}
+{% block page_scripts %}<script type="module" src="/static/js/goals.js?v={{ static_version() }}"></script>{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "app.html" %}
+{% from "macros/pixel.html" import icon, pixel %}
+{% block title %}Wishlist{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Wishlist {{ pixel("wishlist", 48) }}</h1></div>
+</div>
+<div class="grid-2" style="grid-template-columns:minmax(0,1fr)">
+  <section class="card">
+    <form id="wish-form" novalidate>
+      <div class="field-row">
+        <div class="field"><label for="wish-title">{{ t('common.title') }}</label><input class="input" type="text" id="wish-title" name="title" maxlength="200" required></div>
+        <div class="field"><label for="wish-category">{{ t('braindump.category') }}</label><select class="input" id="wish-category" name="category" data-categories></select></div>
+      </div>
+      <div class="field"><label for="wish-description">{{ t('tasks.description') }}</label><textarea class="input" id="wish-description" name="description" rows="2"></textarea></div>
+      <div class="field"><label for="wish-image">{{ t('wishlist.image') }}</label><input type="file" id="wish-image" name="image" accept="image/jpeg,image/png,image/webp"></div>
+      <p class="form-error" role="alert"></p>
+      <button type="submit" class="btn">{{ t('tasks.add') }}</button>
+    </form>
+  </section>
+  <section class="panel">
+    <form class="field-row" id="wish-filters">
+      <div class="field"><label for="filter-category">{{ t('braindump.category') }}</label><select class="input" id="filter-category" name="category" data-categories data-empty="{{ t('wishlist.all') }}"></select></div>
+      <div class="field"><label for="filter-status">{{ t('wishlist.status') }}</label>
+        <select class="input" id="filter-status" name="status"><option value="">{{ t('wishlist.all') }}</option><option value="active">{{ t('wishlist.active') }}</option><option value="done">{{ t('wishlist.done') }}</option></select></div>
+    </form>
+    <div class="wish-grid" id="wish-list"></div>
+  </section>
+</div>
+{% endblock %}
+{% block page_scripts %}<script type="module" src="/static/js/wishlist.js?v={{ static_version() }}"></script>{% endblock %}

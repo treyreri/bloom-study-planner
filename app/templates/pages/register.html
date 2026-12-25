@@ -1,0 +1,29 @@
+{% extends "auth_base.html" %}
+{% block title %}{{ t('auth.registerTitle') }}{% endblock %}
+{% block card %}
+<h1>{{ t('auth.registerHeading') }} {{ icon("seedling") }}</h1>
+<form id="register-form" novalidate>
+  <div class="field">
+    <label for="reg-username">{{ t('auth.username') }}</label>
+    <input type="text" id="reg-username" name="username" autofocus autocapitalize="none" autocomplete="username" maxlength="150" required aria-describedby="reg-username-help">
+    <span class="helptext" id="reg-username-help">{{ t('auth.usernameHelp') }}</span>
+  </div>
+  <div class="field">
+    <label for="reg-email">{{ t('auth.emailRequired') }}</label>
+    <input type="email" id="reg-email" name="email" autocomplete="email" maxlength="320" required>
+  </div>
+  <div class="field">
+    <label for="reg-password">{{ t('auth.password') }}</label>
+    <input type="password" id="reg-password" name="password" autocomplete="new-password" minlength="8" required aria-describedby="reg-password-help">
+    <span class="helptext" id="reg-password-help"><ul>{% for rule in t('auth.passwordRules') %}<li>{{ rule }}</li>{% endfor %}</ul></span>
+  </div>
+  <div class="field">
+    <label for="reg-password2">{{ t('auth.password2') }}</label>
+    <input type="password" id="reg-password2" name="password2" autocomplete="new-password" required aria-describedby="reg-password2-help">
+    <span class="helptext" id="reg-password2-help">{{ t('auth.password2Help') }}</span>
+  </div>
+  <p class="form-error" role="alert"></p>
+  <button type="submit" class="btn">{{ t('auth.registerSubmit') }}</button>
+  <p class="small muted" style="text-align:center;margin-top:12px">{{ t('auth.haveAccount') }} <a href="/login/">{{ t('auth.login') }}</a></p>
+</form>
+{% endblock %}

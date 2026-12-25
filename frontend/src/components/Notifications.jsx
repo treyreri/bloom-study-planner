@@ -1,3 +1,4 @@
+import PixelIcon from './PixelIcon.jsx';
 /*
   Notification bell on the Today page (GET /api/v1/notifications/):
   upcoming and overdue deadlines, overdue tasks and today's open tasks.
@@ -9,7 +10,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { api } from '../api/client.js';
 import { useAuth } from '../auth.jsx';
-import { DATA_CHANGED, PRIORITY_EMOJI, formatDate, toast } from '../lib/bloom.js';
+import { DATA_CHANGED, PRIORITY_ICON, formatDate, toast } from '../lib/bloom.js';
 import { Empty } from './ui.jsx';
 
 const WARN_DAYS = 3;
@@ -41,7 +42,7 @@ function DeadlineItem({ deadline, overdue, onPick }) {
           <span className="task-meta">
             <span className={'badge' + (deadline.kind === 'exam' ? ' high' : '')}>{t(`kinds.${deadline.kind}`)}</span>
             <span className="badge dot" style={{ '--dot': deadline.subject_color }}>{deadline.subject_name}</span>
-            <span className="small notif-when">{`${formatDate(deadline.due_date)} · ${when}`}</span>
+            <span className="small notif-when">{`${formatDate(deadline.due_date)} · ${when}`}{deadline.days_left === 0 && <PixelIcon name="rose" />}</span>
           </span>
         </span>
       </Link>
@@ -62,7 +63,7 @@ function TaskItem({ task, overdue, onPick }) {
               <span className="badge dot" style={{ '--dot': task.subject_color }}>{task.subject_name}</span>
             )}
             <span className="badge" title={t('priority.title', { label: t(`priority.${task.priority}`) })}>
-              {PRIORITY_EMOJI[task.priority]}
+              <PixelIcon name={PRIORITY_ICON[task.priority]} alt={t(`priority.${task.priority}`)} />
             </span>
             {overdue && (
               <span className="small notif-when">
@@ -110,7 +111,7 @@ export default function NotificationBell() {
     } catch {
       return;   // without storage we can't tell whether it was shown today
     }
-    toast(warningText(next, t), 'info', 6000);
+    toast(warningText(next, t), 'info', 6000, 'warning');
   }, [data, profile.username, t]);
 
   // close on Escape or a click outside
@@ -149,20 +150,20 @@ export default function NotificationBell() {
         title={t('notifications.bell')}
         onClick={() => setOpen((value) => !value)}
       >
-        <span className="bell-icon" aria-hidden="true">🔔</span>
+        <span className="bell-icon" aria-hidden="true"><PixelIcon name="bell" /></span>
         {count > 0 && <span className="bell-badge" aria-hidden="true">{count > 9 ? '9+' : count}</span>}
       </button>
 
       {open && (
         <div className="notif-pop" id="notif-menu">
           <section className="card notif-menu" aria-labelledby="notif-title">
-            <h2 id="notif-title">{t('notifications.title')}</h2>
+            <h2 id="notif-title">{t('notifications.title')} <PixelIcon name="bell" /></h2>
             <div className="notif-scroll">
-              {nothing && <Empty icon="🌷">{t('notifications.empty')}</Empty>}
+              {nothing && <Empty icon="bell">{t('notifications.empty')}</Empty>}
 
               {(overdueDeadlines.length > 0 || overdueCount > 0) && (
                 <>
-                  <h3 className="notif-head overdue">{t('notifications.overdue')}</h3>
+                  <h3 className="notif-head overdue"><PixelIcon name="warning" /> {t('notifications.overdue')}</h3>
                   <ul className="list">
                     {overdueDeadlines.map((d) => <DeadlineItem key={`d${d.id}`} deadline={d} overdue onPick={close} />)}
                     {overdueTasks.map((task) => (
@@ -171,7 +172,7 @@ export default function NotificationBell() {
                   </ul>
                   {overdueCount > overdueTasks.length && (
                     <p className="small" style={{ margin: '4px 0 0' }}>
-                      <Link to="/tasks/" onClick={close}>{t('notifications.moreOverdue', { count: overdueCount - overdueTasks.length })}</Link>
+                      <Link to="/tasks/" onClick={close}>{t('notifications.moreOverdue', { count: overdueCount - overdueTasks.length })} <PixelIcon name="right" /></Link>
                     </p>
                   )}
                 </>

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="{{ current_lang() }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Mooni{% endblock %} · Mooni</title>
+  <link rel="icon" href="/static/img/hearts/heart-mid.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#F8ECEA">
+  <!-- Handwritten fonts of the old app: Patrick Hand (Latin) + Neucha (Cyrillic), Quicksand for numbers.
+       Loaded without blocking the page; until they arrive the CSS falls back to system fonts. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Neucha&family=Patrick+Hand&family=Quicksand:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/static/css/bloom.css?v={{ static_version() }}">
+  {% block head %}{% endblock %}
+</head>
+<body data-accent="{{ profile.accent_color if profile else 'pink' }}" data-today="{{ today }}" data-user="{{ user.username if user else '' }}" class="{% block body_class %}{% endblock %}">
+  <a class="visually-hidden" href="#main">{{ t('common.skip') }}</a>
+  {% block body %}{% endblock %}
+  {% block scripts %}{% endblock %}
+</body>
+</html>

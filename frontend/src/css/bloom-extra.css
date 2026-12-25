@@ -72,7 +72,6 @@
 .notif-menu h2 { font-size: 1.3rem; margin: 0 0 6px; }
 .notif-scroll { max-height: min(60vh, 460px); overflow-y: auto; margin-right: -6px; padding-right: 6px; }
 .notif-head { font-size: 1.02rem; margin: 10px 0 2px; color: var(--accent-dark); }
-.notif-head.overdue::before { content: "⚠️ "; }
 .notif-menu .list > li { padding: 0; border-bottom-color: rgba(168, 0, 46, .14); }
 .notif-menu .list > li > a {
   flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px;

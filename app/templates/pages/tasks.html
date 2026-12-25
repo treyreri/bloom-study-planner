@@ -1,0 +1,57 @@
+{% extends "app.html" %}
+{% from "macros/pixel.html" import icon %}
+{% block title %}{{ t('tasks.pageTitle') }}{% endblock %}
+{% block content %}
+<div id="tasks-page">
+<div class="page-head">
+  <h1>To-do List {{ icon("tulip") }}</h1>
+  <p class="muted" id="tasks-summary" aria-live="polite"></p>
+</div>
+
+<div class="grid" style="grid-template-columns:minmax(0,1fr)">
+<section class="card" aria-labelledby="add-title">
+  <h2 id="add-title" class="visually-hidden">{{ t('tasks.newTask') }}</h2>
+  <form id="task-add" novalidate>
+    <div class="capsule">
+      <label for="add-title-input" class="visually-hidden">{{ t('tasks.taskTitle') }}</label>
+      <input type="text" id="add-title-input" name="title" maxlength="200" placeholder="{{ t('tasks.placeholder') }}" autocomplete="off">
+      <button type="submit" class="btn">{{ t('tasks.add') }}</button>
+    </div>
+    <div class="field-row" style="margin-top:10px">
+      <div class="field"><label for="add-date">{{ t('common.date') }}</label><input type="date" id="add-date" name="date"></div>
+      <div class="field"><label for="add-priority">{{ t('common.priority') }}</label><select id="add-priority" name="priority" data-priority-options data-default="mid"></select></div>
+      <div class="field"><label for="add-subject">{{ t('common.subject') }}</label><select id="add-subject" name="subject_id" data-subject-options></select></div>
+    </div>
+    <p class="form-error" role="alert"></p>
+  </form>
+
+  <div class="chips" role="group" aria-label="{{ t('tasks.whichTasks') }}" style="margin:6px 0 10px">
+    <button type="button" class="chip" data-view="today" aria-pressed="true">{{ t('tasks.viewToday') }}</button>
+    <button type="button" class="chip" data-view="week" aria-pressed="false">{{ t('tasks.viewWeek') }}</button>
+    <button type="button" class="chip" data-view="overdue" aria-pressed="false">{{ t('tasks.viewOverdue') }}</button>
+    <button type="button" class="chip" data-view="all" aria-pressed="false">{{ t('tasks.viewAll') }}</button>
+  </div>
+
+  <form id="task-filters" class="field-row" role="search">
+    <div class="field"><label for="filter-search">{{ t('tasks.search') }}</label><input type="search" id="filter-search" name="search" placeholder="{{ t('tasks.searchPlaceholder') }}"></div>
+    <div class="field"><label for="filter-subject">{{ t('common.subject') }}</label><select id="filter-subject" name="subject_id" data-subject-options data-empty="{{ t('tasks.allSubjects') }}"></select></div>
+    <div class="field"><label for="filter-priority">{{ t('common.priority') }}</label><select id="filter-priority" name="priority" data-priority-options data-empty="{{ t('tasks.anyPriority') }}"></select></div>
+    <div class="field"><label for="filter-ordering">{{ t('tasks.ordering') }}</label>
+      <select id="filter-ordering" name="ordering">
+        <option value="">{{ t('tasks.byDate') }}</option>
+        <option value="-priority">{{ t('tasks.importantFirst') }}</option>
+        <option value="-date">{{ t('tasks.latestFirst') }}</option>
+      </select>
+    </div>
+  </form>
+
+  <ul class="task-list" id="task-list" aria-live="polite"></ul>
+  <div style="text-align:center;margin-top:10px">
+    <button type="button" class="btn secondary" id="load-more" hidden>{{ t('tasks.more') }}</button>
+  </div>
+</section>
+</div>
+</div>
+{% include "macros/task_dialog.html" %}
+{% endblock %}
+{% block page_scripts %}<script type="module" src="/static/js/tasks-page.js?v={{ static_version() }}"></script>{% endblock %}

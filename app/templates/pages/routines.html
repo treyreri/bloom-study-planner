@@ -1,0 +1,32 @@
+{% extends "app.html" %}
+{% from "macros/pixel.html" import pixel %}
+{% block title %}{{ t('routines.title') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>{{ t('routines.title') }} {{ pixel("moon-star", 48) }}</h1></div>
+</div>
+<div class="grid-2">
+  <section class="card" aria-labelledby="routine-new-title">
+    <h2 id="routine-new-title">{{ t('routines.new') }}</h2>
+    <form id="routine-form" novalidate>
+      <div class="field-row">
+        <div class="field"><label for="routine-title">{{ t('common.title') }}</label><input class="input" type="text" id="routine-title" name="title" maxlength="150" placeholder="Morning Routine" required></div>
+        <div class="field"><label for="routine-icon">{{ t('routines.icon') }}</label>
+          <select class="input" id="routine-icon" name="icon"><option value="sakura">{{ t('routines.iconMorning') }}</option><option value="moon-star">{{ t('routines.iconEvening') }}</option></select></div>
+      </div>
+      <fieldset class="steps-editor">
+        <legend>{{ t('routines.steps') }}</legend>
+        <ol id="step-rows"></ol>
+        <button type="button" class="btn ghost small" id="step-add">{{ t('routines.addStep') }}</button>
+      </fieldset>
+      <p class="form-error" role="alert"></p>
+      <button type="submit" class="btn">{{ t('routines.create') }}</button>
+    </form>
+  </section>
+  <section class="panel" aria-labelledby="routine-list-title">
+    <h2 id="routine-list-title">{{ t('routines.mine') }}</h2>
+    <div id="routine-list"></div>
+  </section>
+</div>
+{% endblock %}
+{% block page_scripts %}<script type="module" src="/static/js/routines.js?v={{ static_version() }}"></script>{% endblock %}

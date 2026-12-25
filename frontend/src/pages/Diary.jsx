@@ -1,3 +1,4 @@
+import PixelIcon from '../components/PixelIcon.jsx';
 /* Weekly reflection diary (/diary/): one entry per week (week starts on Monday) */
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -6,7 +7,6 @@ import { api, getAll } from '../api/client.js';
 import { addDays, formValues, formatDate, iso, monday, pageTitle, parseDate, toast, today } from '../lib/bloom.js';
 import { ConfirmButton, Empty, Failed, FormError, useBusy } from '../components/ui.jsx';
 
-const MOODS = { 1: '😢', 2: '😕', 3: '😐', 4: '🙂', 5: '🥰' };
 
 export default function Diary() {
   const { t } = useTranslation();
@@ -74,14 +74,14 @@ export default function Diary() {
     run(async () => {
       if (entry) await api(`reflections/${entry.id}/`, { method: 'PATCH', body });
       else await api('reflections/', { method: 'POST', body });
-      toast(i18n.t('diary.saved'));
+      toast(i18n.t('diary.saved'), 'info', null, 'mail');
       await load(body.week_start);
     });
   }
 
   let feedContent = null;
   if (feed?.error) feedContent = <Failed error={feed.error} />;
-  else if (feed && !feed.length) feedContent = <Empty icon="💌">{t('diary.empty')}</Empty>;
+  else if (feed && !feed.length) feedContent = <Empty icon="mail">{t('diary.empty')}</Empty>;
   else if (feed) {
     feedContent = feed.map((r) => {
       const start = parseDate(r.week_start);
@@ -92,7 +92,7 @@ export default function Diary() {
         <article key={r.id} className="diary-entry">
           <h3>
             <span>{`${formatDate(start)} — ${formatDate(addDays(start, 6))}`}</span>
-            <span aria-label={t('diary.moodOf', { n: r.mood })}>{MOODS[r.mood]}</span>
+            <span aria-label={t('diary.moodOf', { n: r.mood })}><PixelIcon name={`mood${r.mood}`} /></span>
           </h3>
           {parts.length
             ? <dl>{parts.map(([title, text]) => [<dt key={`t${title}`}>{title}</dt>, <dd key={`d${title}`}>{text}</dd>])}</dl>
@@ -111,7 +111,7 @@ export default function Diary() {
   return (
     <>
       <div className="page-head">
-        <h1>Diary 💌</h1>
+        <h1>Diary <PixelIcon name="mail" /></h1>
         <p className="muted">{t('diary.subtitle')}</p>
       </div>
 
@@ -128,7 +128,7 @@ export default function Diary() {
               <legend>{t('diary.mood')}</legend>
               {[1, 2, 3, 4, 5].map((n) => [
                 <input key={`i${n}`} type="radio" name="mood" id={`mood-${n}`} value={n} />,
-                <label key={`l${n}`} htmlFor={`mood-${n}`} title={t('diary.moods', { returnObjects: true })[n - 1]}>{MOODS[n]}</label>,
+                <label key={`l${n}`} htmlFor={`mood-${n}`} title={t('diary.moods', { returnObjects: true })[n - 1]}><PixelIcon name={`mood${n}`} alt={t('diary.moods', { returnObjects: true })[n - 1]} /></label>,
               ])}
             </fieldset>
             <div className="field">

@@ -1,3 +1,4 @@
+import { pixelUrl } from './pixels.js';
 /* ==========================================================================
    Bloom — shared helpers (ported 1:1 from the former vanilla-JS helpers):
    toasts, confetti, dates in the server's "today", plurals,
@@ -38,16 +39,15 @@ export function minutesText(minutes) {
 /** monthName(11) -> 'Ноябрь' / 'November' */
 export const monthName = (month) => i18n.t('months', { returnObjects: true })[month - 1];
 
-export const PRIORITY_EMOJI = { low: '🌸', mid: '🌷', high: '🌹' };
-/** '🌷 средний' */
-export const priorityText = (priority) => `${PRIORITY_EMOJI[priority]} ${i18n.t(`priority.${priority}`)}`;
+export const PRIORITY_ICON = { low: 'bloom', mid: 'tulip', high: 'rose' };
+export const priorityText = (priority) => i18n.t(`priority.${priority}`);
 
-export const STAGE_EMOJI = { seedling: '🌱', stem: '🌿', bud: '🌷', bouquet: '💐' };
+export const STAGES = ['seedling', 'stem', 'bud', 'bouquet'];
 export const stageLabel = (stage) => i18n.t(`stages.${stage}`);
 
 // ---------- feedback (plain DOM, outside React, exactly as before) --------
 
-export function toast(message, type = 'info', duration = null) {
+export function toast(message, type = 'info', duration = null, icon = null) {
   let box = document.querySelector('.toasts');
   if (!box) {
     box = document.createElement('div');
@@ -59,20 +59,27 @@ export function toast(message, type = 'info', duration = null) {
   const item = document.createElement('div');
   item.className = 'toast' + (type === 'error' ? ' error' : '');
   item.textContent = message;
+  if (icon) {
+    const image = new Image();
+    image.className = 'pixel';
+    image.alt = '';
+    image.src = pixelUrl(icon);
+    item.prepend(image, ' ');
+  }
   box.append(item);
   setTimeout(() => item.remove(), duration || (type === 'error' ? 5000 : 2600));
 }
 
 export function confetti() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const hearts = ['💗', '💖', '🌸', '💕', '🌷'];
+  const hearts = ['heart', 'stars', 'bloom', 'heart', 'tulip'];
   for (let i = 0; i < 36; i++) {
-    const piece = document.createElement('span');
-    piece.className = 'confetti-heart';
+    const piece = new Image();
+    piece.className = 'confetti-heart pixel';
     piece.setAttribute('aria-hidden', 'true');
     piece.style.cssText = `left:${Math.random() * 100}vw;animation-duration:${2 + Math.random() * 2}s;` +
       `animation-delay:${Math.random() * .6}s;font-size:${16 + Math.random() * 16}px`;
-    piece.textContent = hearts[i % hearts.length];
+    piece.src = pixelUrl(hearts[i % hearts.length]);
     document.body.append(piece);
     setTimeout(() => piece.remove(), 5000);
   }
@@ -82,7 +89,7 @@ export function confetti() {
 export function celebrateIfAllDone(tasks) {
   if (tasks.length && tasks.every((task) => task.is_done)) {
     confetti();
-    toast(i18n.t('common.allDone'));
+    toast(i18n.t('common.allDone'), 'info', null, 'bouquet');
   }
 }
 

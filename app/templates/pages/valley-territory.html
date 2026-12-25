@@ -1,0 +1,25 @@
+{% extends "app.html" %}
+{% from "macros/pixel.html" import icon, pixel %}
+{% block title %}{{ territory.title }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <a class="small" href="/valley/">{{ icon("left") }} {{ t('valley.mapLink') }}</a>
+    <h1>{{ territory.title }}</h1>
+    <p class="muted">{{ territory.description }}</p>
+    <p class="small" id="territory-secrets"></p>
+  </div>
+</div>
+<div class="world-layout" id="territory-page" data-id="{{ territory.id }}">
+  <section class="world-stage">
+    <div id="territory-scene"></div>
+    <p class="valley-bubble" id="territory-bubble" role="status" aria-live="polite"></p>
+    <p class="small muted">{{ t('valley.clickHint') }}</p>
+  </section>
+  <aside class="panel" aria-labelledby="territory-inv-title">
+    <h2 id="territory-inv-title">{{ t('garden.inInventory') }}</h2>
+    <ul class="list" id="territory-inventory"></ul>
+  </aside>
+</div>
+{% endblock %}
+{% block page_scripts %}<script type="module" src="/static/js/valley-territory.js?v={{ static_version() }}"></script>{% endblock %}

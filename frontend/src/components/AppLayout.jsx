@@ -1,3 +1,4 @@
+import PixelIcon from './PixelIcon.jsx';
 /*
   Layout of every page after login (the old templates/app.html):
   sidebar on desktop, bottom bar with 5 icons + "Ещё" sheet on phones.
@@ -14,15 +15,15 @@ import NotificationBell from './Notifications.jsx';
 
 // (path, label key, icon, shown in the mobile bottom bar?)
 export const NAV_ITEMS = [
-  ['/today/', 'nav.today', '🏠', true],
-  ['/month/', 'nav.month', '🗓️', true],
-  ['/tasks/', 'nav.tasks', '💗', true],
-  ['/study/', 'nav.study', '📚', false],
-  ['/habits/', 'nav.habits', '✨', false],
-  ['/focus/', 'nav.focus', '⏳', true],
-  ['/diary/', 'nav.diary', '💌', false],
-  ['/garden/', 'nav.garden', '🌸', false],
-  ['/profile/', 'nav.profile', '🎀', false],
+  ['/today/', 'nav.today', 'house', true],
+  ['/month/', 'nav.month', 'calendar', true],
+  ['/tasks/', 'nav.tasks', 'tasks', true],
+  ['/study/', 'nav.study', 'books', false],
+  ['/habits/', 'nav.habits', 'can', false],
+  ['/focus/', 'nav.focus', 'tomato', true],
+  ['/diary/', 'nav.diary', 'journal', false],
+  ['/garden/', 'nav.garden', 'garden', false],
+  ['/profile/', 'nav.profile', 'bow', false],
 ];
 
 const linkClass = (base) => () => base;   // no extra "active" class, aria-current marks the page
@@ -30,7 +31,7 @@ const linkClass = (base) => () => base;   // no extra "active" class, aria-curre
 function NavItem({ path, label, icon, className }) {
   return (
     <NavLink className={linkClass(className)} to={path}>
-      <span className="icon" aria-hidden="true">{icon}</span>{label}
+      <span className="icon" aria-hidden="true"><PixelIcon name={icon} /></span>{label}
     </NavLink>
   );
 }
@@ -82,7 +83,7 @@ export default function AppLayout({ children }) {
           <div className="sidebar-user">
             {profile.avatar
               ? <img className="avatar" src={profile.avatar} alt="" />
-              : <span className="avatar" aria-hidden="true">🌷</span>}
+              : <span className="avatar" aria-hidden="true"><PixelIcon name="avatar" /></span>}
             {' '}{/* same whitespace as the old template (not rendered between flex items) */}
             <div className="who">
               <strong>{profile.first_name || profile.username}</strong>{' '}
@@ -106,14 +107,14 @@ export default function AppLayout({ children }) {
       <nav className="bottom-nav" aria-label={t('nav.menu')}>
         {NAV_ITEMS.filter((item) => item[3]).map(([path, label, icon]) => (
           <NavLink key={path} to={path} className={linkClass(undefined)}>
-            <span className="icon" aria-hidden="true">{icon}</span>{t(label)}
+            <span className="icon" aria-hidden="true"><PixelIcon name={icon} /></span>{t(label)}
           </NavLink>
         ))}
         <button
           type="button" data-more-toggle aria-expanded={String(moreOpen)} aria-controls="more-sheet"
           onClick={() => setMoreOpen((open) => !open)}
         >
-          <span className="icon" aria-hidden="true">🌸</span>{t('nav.more')}
+          <span className="icon" aria-hidden="true"><PixelIcon name="bloom" /></span>{t('nav.more')}
         </button>
       </nav>
       <div className="more-sheet" id="more-sheet" hidden={!moreOpen}>
@@ -122,7 +123,7 @@ export default function AppLayout({ children }) {
         ))}
         <form method="post" onSubmit={onLogout}>
           <button type="submit" className="nav-link icon-btn" style={{ width: '100%' }}>
-            <span className="icon" aria-hidden="true">↩</span>{t('nav.logout')}
+            <span className="icon" aria-hidden="true"><PixelIcon name="back" /></span>{t('nav.logout')}
           </button>
         </form>
       </div>

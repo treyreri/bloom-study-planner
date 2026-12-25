@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% from "macros/pixel.html" import icon, pixel, flower %}
+{% block title %}{{ t('home.title') }}{% endblock %}
+{% block body_class %}public landing{% endblock %}
+{% block body %}
+<header class="public-top">
+  <a class="brand" href="/"><img src="/static/img/hearts/heart-mid.svg" alt=""> Mooni</a>
+  <nav>
+    {% include "macros/lang_switch.html" %}
+    {% if user %}
+    <a class="btn ghost small" href="/today/">{{ t('landing.openPlanner') }}</a>
+    {% else %}
+    <a class="btn ghost small" href="/login/">{{ t('home.login') }}</a>
+    {% endif %}
+  </nav>
+</header>
+
+<main id="main" class="landing-main">
+  {# Old landing first (parity with the old React Home page): hero + 4 sticker cards #}
+  <section class="hero">
+    <div>
+      <div class="flowers" aria-hidden="true">{{ icon("seedling") }} {{ icon("stem") }} {{ icon("bud") }} {{ icon("bouquet") }}</div>
+      <h1>Mooni</h1>
+      <p class="lead">{{ t('home.lead') }}</p>
+      <a class="btn big" href="{{ '/today/' if user else '/register/' }}">{{ t('home.start') }} {{ icon("tulip") }}</a>
+      {% if not user %}<p class="small muted" style="margin-top:12px">{{ t('home.haveAccount') }} <a href="/login/">{{ t('home.login') }}</a></p>{% endif %}
+    </div>
+  </section>
+
+  <section class="features" aria-label="{{ t('home.features') }}">
+    {% for ico, key in [("calendar", "month"), ("books", "study"), ("stars", "habits"), ("bouquet", "garden")] %}
+    <div class="card feature">
+      <div class="icon" aria-hidden="true">{{ icon(ico) }}</div>
+      <h3>{{ t('home.' ~ key ~ 'Title') }}</h3>
+      <p class="muted">{{ t('home.' ~ key ~ 'Text') }}</p>
+    </div>
+    {% endfor %}
+  </section>
+
+  {# Spec 6.2.1 sections 3–8 below, in the old style #}
+  {# 3. Growth stages #}
+  <section class="landing-section" aria-labelledby="stages-title">
+    <h2 id="stages-title">{{ t('landing.stagesTitle') }}</h2>
+    <ol class="stages">
+      {% for stage, key, pct in [("sprout", "seedling", 0), ("stem", "stem", 25), ("bud", "bud", 50), ("bloom", "bouquet", 80)] %}
+      <li>{{ flower("sakura", stage, 128) }}<span>{{ t('stages.' ~ key) }} · {{ pct }}%</span></li>
+      {% endfor %}
+    </ol>
+  </section>
+
+  {# 4. Modules: original section icons (Decision: kept instead of *-vivid icons) #}
+  <section class="landing-section" aria-labelledby="modules-title">
+    <h2 id="modules-title">{{ t('landing.modulesTitle') }}</h2>
+    <div class="modules">
+      {% for ico, own in [("calendar", false), ("books", false), ("can", false), ("tomato", false), ("journal", false), ("goals", true)] %}
+      <article class="module-card">
+        <img class="sticker" src="/static/img/hearts/heart-mid.svg" alt="" width="22" height="22">
+        {% if own %}{{ pixel(ico, 56) }}{% else %}<img class="pixel module-icon" src="/static/img/pixel-icons/{{ ico }}.svg" alt="" width="56" height="56">{% endif %}
+        <h3>{{ t('landing.m' ~ loop.index ~ 'Title') }}</h3>
+        <p>{{ t('landing.m' ~ loop.index ~ 'Text') }}</p>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  {# 5. Garden (worlds, decorations and Garden Progress come with stage 9) #}
+  <section class="landing-section" aria-labelledby="garden-title">
+    <h2 id="garden-title">{{ t('landing.gardenTitle') }}</h2>
+    <p class="season">{{ t('landing.seasonNow', season=season_label, flower=season_flower_title) }} {{ flower(season_flower, "bloom", 32) }}</p>
+    {% if worlds %}
+    <div class="chips landing-worlds" role="tablist" aria-label="{{ t('landing.worldsLabel') }}">
+      {% for w in worlds %}
+      <button type="button" class="chip{% if not w.open %} locked{% endif %}" role="tab" aria-selected="{{ 'true' if loop.first else 'false' }}"
+              data-world="{{ w.theme }}" data-hint="{{ w.hint }}" data-title="{{ ref(w.title) }}" data-open="{{ 'true' if w.open else 'false' }}">
+        {% if not w.open %}🔒 {% endif %}{{ ref(w.title) }}{% if not w.open %} · {{ w.hint }}{% endif %}
+      </button>
+      {% endfor %}
+    </div>
+    {% endif %}
+    <div class="garden-scene world-my-garden" id="landing-scene" role="img" aria-label="{{ t('landing.sceneLabel') }}">
+      <span class="sun" aria-hidden="true"></span>
+      <span class="petals" aria-hidden="true"></span>
+      {% for code, stage, month in [("sakura", "bloom", 9), ("orchid", "bud", 10), ("hydrangea", "stem", 11), ("cosmos", "bloom", 12)] %}
+      <figure class="scene-bouquet">{{ flower(code, stage, 72) }}<figcaption>{{ t('months')[month - 1] }}</figcaption></figure>
+      {% endfor %}
+      <span class="scene-decor decor-moon">{{ pixel("moon-star", 48) }}</span>
+      <span class="scene-decor decor-shell">{{ pixel("pearl-shell", 48) }}</span>
+      <span class="scene-penguin">{{ pixel("penguin", 48) }}</span>
+      <span class="hill" aria-hidden="true"></span>
+      <div class="scene-lock" id="landing-lock" hidden><strong id="landing-lock-title"></strong><span>{{ t('landing.opensAt') }}<span id="landing-lock-hint"></span></span></div>
+    </div>
+    <ul class="landing-progress" aria-label="Garden Progress">
+      {% for value, img in [("3", "/static/img/flowers/sakura/bloom.svg"), ("2 / 4", "/static/img/pixel-icons/garden.svg"), ("4 / 10", "/static/img/pixel/gummy-bear.svg"), ("12", "/static/img/pixel-icons/journal.svg"), ("5", "/static/img/pixel-icons/stars.svg"), ("2 / 5", "/static/img/pixel/valley.svg")] %}
+      <li><img class="sprite sprite-32" src="{{ img }}" alt="" width="32" height="32"><strong>{{ value }}</strong><span>{{ t('landing.p' ~ loop.index) }}</span></li>
+      {% endfor %}
+    </ul>
+    <h3 class="collection-title">{{ t('landing.collection') }}</h3>
+    <div class="landing-collection">
+      {% for code, stage, month in [("orchid", "bloom", 1), ("sakura", "bud", 3), ("blossom", "bloom", 4), ("lily-pink", "bloom", 6), ("gerbera", "stem", 7), ("cosmos", "bloom", 10)] %}
+      <figure class="collection-bouquet">{{ flower(code, stage, 64) }}<figcaption>{{ t('months')[month - 1] }}</figcaption></figure>
+      {% endfor %}
+    </div>
+    <p class="demo-note">{{ t('landing.demoNote') }}</p>
+  </section>
+
+  {# 6. Flowers and stages #}
+  <section class="landing-section" aria-labelledby="flowers-title">
+    <h2 id="flowers-title">{{ t('landing.flowersTitle') }}</h2>
+    <div class="scroll-x">
+      <table class="flower-table">
+        <thead><tr><th scope="col">{{ t('landing.flower') }}</th><th scope="col">{{ t('landing.role') }}</th>{% for key in ["seedling", "stem", "bud", "bouquet"] %}<th scope="col">{{ t('stages.' ~ key) }}</th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for code, title in flower_rows %}
+          <tr>
+            <th scope="row">{{ flower(code, "bloom", 32) }} {{ ref(title) }}</th>
+            <td>{{ t('landing.roles.' ~ code) }}</td>
+            {% for stage in ["sprout", "stem", "bud", "bloom"] %}<td>{{ flower(code, stage, 72) }}</td>{% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  {# 7. Starlight Valley (spec 6.2.1, 3.24) #}
+  <section class="landing-section landing-valley" aria-labelledby="valley-title">
+    <div class="valley-intro">
+      <div>
+        <h2 id="valley-title">Starlight Valley</h2>
+        <p>{{ t('landing.valleyText') }}</p>
+      </div>
+      <div class="valley-counter">
+        <img class="sprite sprite-64" src="/static/img/pixel/star-jar.svg" alt="" width="64" height="64">
+        <div><strong>{{ valley_demo_streak }}</strong><span>{{ t('landing.valleyCounter') }}</span></div>
+      </div>
+    </div>
+    <ul class="valley-territories">
+      {% for terr in valley_territories %}
+      {% if terr.open %}
+      <li class="valley-territory open">
+        <img class="sprite valley-thumb" src="{{ terr.background }}" alt="" width="128" height="72">
+        <strong>{{ terr.title }}</strong><span>{{ t('landing.terrOpen', days=terr.days) }}</span>
+      </li>
+      {% else %}
+      <li class="valley-territory locked" aria-label="{{ t('landing.terrLockedLabel', title=terr.title, days=terr.days) }}">
+        <span class="valley-silhouette" aria-hidden="true">{{ terr.days }}</span>
+        <strong>{{ terr.title }}</strong><span>{{ t('landing.terrLocked', days=terr.days) }}</span>
+      </li>
+      {% endif %}
+      {% endfor %}
+    </ul>
+  </section>
+
+  {# 8. No penalties #}
+  <section class="landing-section">
+    <div class="no-penalty card">
+      {{ pixel("penguin", 96) }}
+      <div>
+        <p>{{ t('landing.noPenalty') }}</p>
+        <a class="btn" href="{{ '/today/' if user else '/register/' }}">{{ t('home.start') }} {{ icon("tulip") }}</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="landing-footer">
+  <span class="logo"><img src="/static/img/hearts/heart-mid.svg" alt="" width="24" height="24"> Mooni</span>
+  <span>{{ t('landing.footer') }}</span>
+</footer>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/landing.js?v={{ static_version() }}"></script>{% endblock %}

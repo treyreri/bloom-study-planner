@@ -1,0 +1,41 @@
+{% extends "app.html" %}
+{% from "macros/pixel.html" import icon, pixel %}
+{% block title %}Starlight Valley{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <a class="small" href="/garden/">{{ icon("left") }} {{ t('nav.garden') }}</a>
+    <h1>Starlight Valley {{ pixel("valley", 32) }}</h1>
+  </div>
+</div>
+
+<section class="valley-streak card" aria-labelledby="valley-streak-title">
+  <img class="sprite sprite-64" src="/static/img/pixel/star-jar.svg" alt="" width="64" height="64">
+  <div class="grow">
+    <h2 id="valley-streak-title" class="visually-hidden">{{ t('valley.streakTitle') }}</h2>
+    <p class="valley-streak-number"><strong id="streak-current">—</strong> <span id="streak-label">{{ t('valley.streakLabel', count=0) }}</span></p>
+    <p class="small muted" id="streak-best"></p>
+    <p id="streak-next"></p>
+  </div>
+  <ol class="valley-month" id="streak-month" aria-label="{{ t('valley.monthLabel') }}"></ol>
+</section>
+
+<div class="valley-map-wrap">
+  <div class="valley-map" id="valley-map" aria-live="polite"></div>
+</div>
+<p class="small muted">{{ t('valley.dayRule') }}</p>
+
+<div class="valley-celebration" id="valley-celebration" role="dialog" aria-modal="true" aria-labelledby="celebration-title" hidden>
+  <div class="valley-celebration-card">
+    <img class="sprite sprite-96" src="/static/img/pixel/star-jar.svg" alt="" width="96" height="96">
+    <p class="small">{{ t('valley.newTerritory') }}</p>
+    <h2 id="celebration-title"></h2>
+    <p id="celebration-text"></p>
+    <div class="dialog-actions" style="justify-content:center">
+      <a class="btn" id="celebration-go" href="/valley/">{{ t('valley.explore') }}</a>
+      <button type="button" class="btn ghost" id="celebration-close">{{ t('valley.later') }}</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block page_scripts %}<script type="module" src="/static/js/valley.js?v={{ static_version() }}"></script>{% endblock %}

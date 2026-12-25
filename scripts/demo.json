@@ -1,0 +1,1103 @@
+{
+  "seasons": [
+    {
+      "name": "winter",
+      "start_month": 12,
+      "end_month": 2
+    },
+    {
+      "name": "spring",
+      "start_month": 3,
+      "end_month": 5
+    },
+    {
+      "name": "summer",
+      "start_month": 6,
+      "end_month": 8
+    },
+    {
+      "name": "autumn",
+      "start_month": 9,
+      "end_month": 11
+    }
+  ],
+  "flowers": [
+    {
+      "code": "sakura",
+      "title": "Сакура",
+      "season": "spring",
+      "order": 1
+    },
+    {
+      "code": "blossom",
+      "title": "Розовый цветок",
+      "season": null,
+      "order": 2
+    },
+    {
+      "code": "lily-pink",
+      "title": "Розовая лилия",
+      "season": "summer",
+      "order": 3
+    },
+    {
+      "code": "orchid",
+      "title": "Орхидея",
+      "season": "winter",
+      "order": 4
+    },
+    {
+      "code": "hydrangea",
+      "title": "Гортензия",
+      "season": null,
+      "order": 5
+    },
+    {
+      "code": "cosmos",
+      "title": "Космея",
+      "season": "autumn",
+      "order": 6
+    },
+    {
+      "code": "eustoma",
+      "title": "Эустома",
+      "season": null,
+      "order": 7
+    },
+    {
+      "code": "gerbera",
+      "title": "Гербера",
+      "season": null,
+      "order": 8
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Маленькие шаги каждый день превращаются в большой сад.",
+      "author": "Mooni"
+    },
+    {
+      "text": "Успех — это сумма небольших усилий, повторяющихся изо дня в день.",
+      "author": "Роберт Кольер"
+    },
+    {
+      "text": "Не бойся медленно идти, бойся стоять на месте.",
+      "author": "Китайская пословица"
+    },
+    {
+      "text": "Учиться — всё равно что грести против течения: перестанешь — и тебя отнесёт назад.",
+      "author": "Бенджамин Бриттен"
+    },
+    {
+      "text": "Дисциплина — это мост между целями и достижениями.",
+      "author": "Джим Рон"
+    },
+    {
+      "text": "Каждый эксперт когда-то был новичком.",
+      "author": "Хелен Хейз"
+    },
+    {
+      "text": "Цветы не сравнивают себя с соседними — они просто цветут.",
+      "author": "Дзен-мудрость"
+    }
+  ],
+  "demo": {
+    "user": {
+      "username": "demo",
+      "email": "demo@example.com",
+      "password": "bloom-demo-2026",
+      "display_name": "Алиса",
+      "accent_color": "pink",
+      "semester_goal": "Закрыть сессию без троек и не забывать отдыхать"
+    },
+    "subjects": [
+      {
+        "name": "SQL",
+        "color": "#FF0080",
+        "teacher": "Иванова А. П.",
+        "room": "214"
+      },
+      {
+        "name": "Python",
+        "color": "#A8002E",
+        "teacher": "Петров С. Н.",
+        "room": "301"
+      },
+      {
+        "name": "Английский",
+        "color": "#F48FA0",
+        "teacher": "Smith J.",
+        "room": "105"
+      },
+      {
+        "name": "Математика",
+        "color": "#C77DFF",
+        "teacher": "Соколова Е. В.",
+        "room": "220"
+      }
+    ],
+    "schedule": [
+      {
+        "weekday": 0,
+        "subject": "SQL",
+        "start": "09:00"
+      },
+      {
+        "weekday": 0,
+        "subject": "Python",
+        "start": "10:45"
+      },
+      {
+        "weekday": 1,
+        "subject": "Английский",
+        "start": "09:00"
+      },
+      {
+        "weekday": 2,
+        "subject": "Математика",
+        "start": "12:30"
+      },
+      {
+        "weekday": 2,
+        "subject": "SQL",
+        "start": "14:15"
+      },
+      {
+        "weekday": 3,
+        "subject": "Python",
+        "start": "09:00"
+      },
+      {
+        "weekday": 4,
+        "subject": "Английский",
+        "start": "10:45"
+      },
+      {
+        "weekday": 5,
+        "subject": "Математика",
+        "start": "10:45"
+      }
+    ],
+    "deadlines": [
+      {
+        "subject": "SQL",
+        "title": "Экзамен по SQL",
+        "kind": "exam",
+        "days": 12
+      },
+      {
+        "subject": "Python",
+        "title": "Курсовая: REST API",
+        "kind": "coursework",
+        "days": 20
+      },
+      {
+        "subject": "Английский",
+        "title": "Эссе о путешествиях",
+        "kind": "homework",
+        "days": 3
+      },
+      {
+        "subject": "Математика",
+        "title": "Зачёт по матанализу",
+        "kind": "test",
+        "days": 8
+      },
+      {
+        "subject": "Английский",
+        "title": "Устный экзамен",
+        "kind": "exam",
+        "days": 30
+      }
+    ],
+    "past_months": [
+      {
+        "months_ago": 3,
+        "done_share": 0.9,
+        "title": "Старт семестра",
+        "flower": "sakura"
+      },
+      {
+        "months_ago": 2,
+        "done_share": 0.6,
+        "title": "Лабораторные",
+        "flower": "orchid"
+      },
+      {
+        "months_ago": 1,
+        "done_share": 0.35,
+        "title": "Месяц коллоквиумов",
+        "flower": "hydrangea"
+      }
+    ],
+    "current_month": {
+      "title": "Сессия",
+      "main_goal": "Подготовиться к экзамену по SQL и сдать курсовую",
+      "focus_goals": [
+        "Каждый день одна сессия таймера по SQL",
+        "20 английских слов в день",
+        "Спать 8 часов"
+      ]
+    },
+    "today_tasks": [
+      {
+        "title": "Повторить JOIN и GROUP BY",
+        "subject": "SQL",
+        "priority": "high",
+        "done": true
+      },
+      {
+        "title": "Выучить 20 английских слов",
+        "subject": null,
+        "priority": "mid",
+        "done": true
+      },
+      {
+        "title": "Дописать главу курсовой",
+        "subject": "Python",
+        "priority": "high",
+        "done": false
+      },
+      {
+        "title": "Сходить в зал",
+        "subject": null,
+        "priority": "low",
+        "done": false
+      }
+    ],
+    "task_titles": [
+      "Конспект лекции",
+      "Решить задачи",
+      "Подготовить доклад",
+      "Повторить теорию",
+      "Лабораторная работа",
+      "Прочитать главу",
+      "Выучить 20 слов",
+      "Сделать презентацию",
+      "Написать эссе",
+      "Разобрать ошибки",
+      "Сходить в библиотеку",
+      "Тест по теме"
+    ],
+    "habits": [
+      {
+        "title": "Выпить 8 стаканов воды",
+        "emoji": "💧",
+        "chance": 1.0
+      },
+      {
+        "title": "20 английских слов",
+        "emoji": "📖",
+        "chance": 0.7
+      },
+      {
+        "title": "Зал",
+        "emoji": "🏃‍♀️",
+        "chance": 0.4
+      }
+    ],
+    "reflections": [
+      {
+        "weeks_ago": 1,
+        "mood": 4,
+        "proud_of": "Лабораторная по Python сдана на отлично",
+        "failed": "Пропущены две тренировки",
+        "carry_over": "Подготовка к SQL",
+        "next_week_plan": "Повторить SQL и закончить главу курсовой"
+      },
+      {
+        "weeks_ago": 2,
+        "mood": 3,
+        "proud_of": "Слова — каждый день",
+        "failed": "Мало сна",
+        "carry_over": "Глава курсовой",
+        "next_week_plan": "Ложиться до полуночи"
+      },
+      {
+        "weeks_ago": 3,
+        "mood": 5,
+        "proud_of": "Все долги за месяц закрыты",
+        "failed": "",
+        "carry_over": "Начать курсовую",
+        "next_week_plan": ""
+      }
+    ],
+    "journal": [
+      {
+        "days_ago": 0,
+        "years_ago": 1,
+        "title": "Первый день каникул",
+        "text": "Весь день читали и гуляли в парке. Решено: в следующем году готовиться к экзаменам заранее.",
+        "mood": 5,
+        "tags": [
+          "каникулы",
+          "прогулка"
+        ]
+      },
+      {
+        "days_ago": 2,
+        "title": "Пробный экзамен",
+        "text": "Математика прошла спокойнее, чем ожидалось. Нужно повторить интегралы.",
+        "mood": 4,
+        "tags": [
+          "учёба",
+          "математика"
+        ]
+      },
+      {
+        "days_ago": 9,
+        "title": "Защита курсовой",
+        "text": "Комиссия задала три вопроса, на все удалось ответить.",
+        "mood": 5,
+        "tags": [
+          "учёба",
+          "курсовая"
+        ]
+      },
+      {
+        "days_ago": 20,
+        "title": "Тихий вечер",
+        "text": "Чай, плед и любимая книга. Иногда отдых — тоже план.",
+        "mood": 3,
+        "tags": [
+          "отдых"
+        ]
+      },
+      {
+        "days_ago": 5,
+        "title": "Библиотека до закрытия",
+        "text": "Короткая запись о дне.",
+        "mood": 4,
+        "tags": [
+          "учёба"
+        ]
+      },
+      {
+        "days_ago": 12,
+        "title": "Прогулка у реки",
+        "text": "Короткая запись о дне.",
+        "mood": 5,
+        "tags": [
+          "прогулка"
+        ]
+      },
+      {
+        "days_ago": 15,
+        "title": "Новый рецепт",
+        "text": "Короткая запись о дне.",
+        "mood": 4,
+        "tags": [
+          "дом"
+        ]
+      },
+      {
+        "days_ago": 25,
+        "title": "Лекция, которая запомнилась",
+        "text": "Короткая запись о дне.",
+        "mood": 5,
+        "tags": [
+          "учёба"
+        ]
+      },
+      {
+        "days_ago": 31,
+        "title": "Встреча с друзьями",
+        "text": "Короткая запись о дне.",
+        "mood": 5,
+        "tags": [
+          "друзья"
+        ]
+      },
+      {
+        "days_ago": 34,
+        "title": "Первый снег",
+        "text": "Короткая запись о дне.",
+        "mood": 4,
+        "tags": [
+          "прогулка",
+          "зима"
+        ]
+      }
+    ],
+    "braindump": [
+      {
+        "text": "Купить новую тетрадь для конспектов"
+      },
+      {
+        "text": "Идея: сделать карточки для повторения формул"
+      },
+      {
+        "text": "Позвонить научному руководителю",
+        "processed": true
+      }
+    ],
+    "wishlist": [
+      {
+        "title": "Прочитать «Маленького принца» в оригинале",
+        "category": "book"
+      },
+      {
+        "title": "Поездка на Искандеркуль",
+        "category": "place",
+        "description": "После сессии, летом."
+      },
+      {
+        "title": "Научиться рисовать акварелью",
+        "category": "skill"
+      },
+      {
+        "title": "Сдать первую сессию без троек",
+        "category": "wish",
+        "done_days_ago": 5
+      }
+    ],
+    "goals": [
+      {
+        "title": "Закрыть сессию без долгов",
+        "description": "Зимняя сессия: курсовая, SQL и английский.",
+        "due_days": 40,
+        "milestones": [
+          {
+            "title": "Курсовая по базам данных",
+            "status": "done",
+            "tasks": [
+              [
+                "Собрать источники",
+                -20,
+                true
+              ],
+              [
+                "Написать главу 1",
+                -14,
+                true
+              ],
+              [
+                "Сдать на проверку",
+                -9,
+                true
+              ]
+            ]
+          },
+          {
+            "title": "Подготовка к экзамену по SQL",
+            "status": "in_progress",
+            "tasks": [
+              [
+                "Повторить нормальные формы",
+                -3,
+                true
+              ],
+              [
+                "Решить 20 задач на JOIN",
+                -1,
+                true
+              ],
+              [
+                "Оконные функции",
+                1,
+                false
+              ],
+              [
+                "Пробный экзамен",
+                4,
+                false
+              ]
+            ]
+          },
+          {
+            "title": "Экзамен по английскому",
+            "status": "todo",
+            "tasks": [
+              [
+                "Эссе на 250 слов",
+                3,
+                false
+              ],
+              [
+                "Устная тема «Моя профессия»",
+                5,
+                false
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "routines": [
+      {
+        "title": "Утренняя рутина",
+        "icon": "sakura",
+        "steps": [
+          [
+            "Стакан воды",
+            "Выпить 8 стаканов воды"
+          ],
+          [
+            "Зарядка 10 минут",
+            null
+          ],
+          [
+            "Повторить 20 слов",
+            "20 английских слов"
+          ]
+        ]
+      },
+      {
+        "title": "Вечерняя рутина",
+        "icon": "moon-star",
+        "steps": [
+          [
+            "Записать пару строк в дневник",
+            null
+          ],
+          [
+            "Собрать рюкзак на завтра",
+            null
+          ],
+          [
+            "Лечь спать до 23:00",
+            null
+          ]
+        ]
+      }
+    ],
+    "focus_sessions": [
+      [
+        1,
+        40
+      ],
+      [
+        2,
+        25
+      ],
+      [
+        4,
+        55
+      ]
+    ],
+    "placed_decor": [
+      [
+        "gummy-bear",
+        "my-garden",
+        22,
+        70
+      ],
+      [
+        "gamepad",
+        "my-garden",
+        74,
+        76
+      ],
+      [
+        "pearl-shell",
+        "pearl-lagoon",
+        48,
+        66
+      ]
+    ],
+    "activity_streak_days": 47
+  },
+  "decors": [
+    {
+      "code": "water-lily",
+      "title": "Розовая кувшинка",
+      "kind": "regular"
+    },
+    {
+      "code": "pearl-shell",
+      "title": "Ракушка с жемчужиной",
+      "kind": "memory"
+    },
+    {
+      "code": "moon-star",
+      "title": "Полумесяц со звёздочкой",
+      "kind": "regular"
+    },
+    {
+      "code": "gummy-bear",
+      "title": "Мармеладный мишка",
+      "kind": "regular"
+    },
+    {
+      "code": "penguin",
+      "title": "Пингвинчик",
+      "kind": "regular"
+    },
+    {
+      "code": "gamepad",
+      "title": "Геймпад",
+      "kind": "regular"
+    },
+    {
+      "code": "dolphin",
+      "title": "Дельфинчик",
+      "kind": "regular"
+    },
+    {
+      "code": "opal-shell",
+      "title": "Опаловая ракушка",
+      "kind": "memory"
+    },
+    {
+      "code": "star-jar",
+      "title": "Звёздная баночка",
+      "kind": "regular"
+    },
+    {
+      "code": "crystal-heart",
+      "title": "Кристальное сердце",
+      "kind": "regular"
+    }
+  ],
+  "worlds": [
+    {
+      "theme": "my-garden",
+      "title": "Мой сад",
+      "description": "Тёплый розовый сад: здесь растут букеты месяцев.",
+      "order": 0,
+      "season": null,
+      "rule": {},
+      "flowers": [
+        "sakura",
+        "blossom",
+        "lily-pink",
+        "orchid",
+        "hydrangea",
+        "cosmos",
+        "eustoma",
+        "gerbera"
+      ]
+    },
+    {
+      "theme": "sakura-alley",
+      "title": "Сакуровая аллея",
+      "description": "Весна и падающие лепестки.",
+      "order": 1,
+      "season": "spring",
+      "rule": {
+        "metric": "bouquets",
+        "count": 2
+      },
+      "flowers": [
+        "sakura",
+        "blossom",
+        "cosmos"
+      ]
+    },
+    {
+      "theme": "pearl-lagoon",
+      "title": "Жемчужная лагуна",
+      "description": "Пруд в пастельных розово-мятных тонах.",
+      "order": 2,
+      "season": "summer",
+      "rule": {
+        "metric": "achievements",
+        "count": 5
+      },
+      "flowers": [
+        "lily-pink"
+      ]
+    },
+    {
+      "theme": "moon-garden",
+      "title": "Лунный сад",
+      "description": "Вечер и мягкий лавандовый свет.",
+      "order": 3,
+      "season": "winter",
+      "rule": {
+        "metric": "milestones_done",
+        "count": 3
+      },
+      "flowers": [
+        "orchid",
+        "hydrangea",
+        "eustoma",
+        "gerbera"
+      ]
+    }
+  ],
+  "collections": [
+    {
+      "season": "spring",
+      "title": "Сакуровая весна",
+      "decors": [
+        "penguin",
+        "gamepad"
+      ]
+    },
+    {
+      "season": "summer",
+      "title": "Жемчужное лето",
+      "decors": [
+        "water-lily",
+        "pearl-shell",
+        "dolphin",
+        "opal-shell"
+      ]
+    },
+    {
+      "season": "autumn",
+      "title": "Сладости",
+      "decors": [
+        "gummy-bear",
+        "star-jar"
+      ]
+    },
+    {
+      "season": "winter",
+      "title": "Зимняя ночь",
+      "decors": [
+        "moon-star",
+        "crystal-heart"
+      ]
+    }
+  ],
+  "achievements": [
+    {
+      "code": "first-bouquet",
+      "title": "Первый букет",
+      "description": "Первый месяц добрался до коллекции «Мой сад».",
+      "icon": "/static/img/pixel-icons/bouquet.svg",
+      "category": "garden",
+      "rule": {
+        "metric": "bouquets",
+        "count": 1
+      }
+    },
+    {
+      "code": "full-bouquet",
+      "title": "Пышный букет",
+      "description": "Месяц завершён на стадии «букет».",
+      "icon": "/static/img/pixel-icons/bloom.svg",
+      "category": "garden",
+      "rule": {
+        "metric": "full_bouquets",
+        "count": 1
+      }
+    },
+    {
+      "code": "first-milestone",
+      "title": "Первый этап",
+      "description": "Пройден первый этап цели.",
+      "icon": "/static/img/pixel-icons/flag.svg",
+      "category": "goal",
+      "rule": {
+        "metric": "milestones_done",
+        "count": 1
+      }
+    },
+    {
+      "code": "first-goal",
+      "title": "Первая цель достигнута",
+      "description": "Большая цель — позади.",
+      "icon": "/static/img/pixel/water-lily.svg",
+      "category": "goal",
+      "rule": {
+        "metric": "goals_done",
+        "count": 1
+      },
+      "reward": "water-lily"
+    },
+    {
+      "code": "journal-10",
+      "title": "10 записей в дневнике",
+      "description": "Десять воспоминаний в Memory Garden.",
+      "icon": "/static/img/pixel/pearl-shell.svg",
+      "category": "memory",
+      "rule": {
+        "metric": "journal_entries",
+        "count": 10
+      },
+      "reward": "pearl-shell"
+    },
+    {
+      "code": "journal-20",
+      "title": "20 записей в дневнике",
+      "description": "Двадцать воспоминаний в Memory Garden.",
+      "icon": "/static/img/pixel/opal-shell.svg",
+      "category": "memory",
+      "rule": {
+        "metric": "journal_entries",
+        "count": 20
+      },
+      "reward": "opal-shell"
+    },
+    {
+      "code": "evening-7",
+      "title": "7 вечерних рутин",
+      "description": "Семь вечеров с вечерней рутиной.",
+      "icon": "/static/img/pixel/moon-star.svg",
+      "category": "collection",
+      "rule": {
+        "metric": "evening_routines",
+        "count": 7
+      },
+      "reward": "moon-star"
+    },
+    {
+      "code": "habit-7",
+      "title": "Неделя привычки",
+      "description": "Привычка 7 дней подряд.",
+      "icon": "/static/img/pixel/gummy-bear.svg",
+      "category": "collection",
+      "rule": {
+        "metric": "habit_streak",
+        "count": 7
+      },
+      "reward": "gummy-bear"
+    },
+    {
+      "code": "pomodoro-10",
+      "title": "10 сессий таймера",
+      "description": "Десять сессий учебного таймера.",
+      "icon": "/static/img/pixel/gamepad.svg",
+      "category": "collection",
+      "rule": {
+        "metric": "pomodoro_sessions",
+        "count": 10
+      },
+      "reward": "gamepad"
+    },
+    {
+      "code": "wishes-5",
+      "title": "5 желаний в Wishlist",
+      "description": "Пять желаний и идей в списке.",
+      "icon": "/static/img/pixel/dolphin.svg",
+      "category": "collection",
+      "rule": {
+        "metric": "wishes",
+        "count": 5
+      },
+      "reward": "dolphin"
+    },
+    {
+      "code": "comeback",
+      "title": "Возвращение",
+      "description": "Возвращение после перерыва — тоже шаг.",
+      "icon": "/static/img/pixel/penguin.svg",
+      "category": "comeback",
+      "rule": {
+        "event": "comeback"
+      },
+      "reward": "penguin"
+    },
+    {
+      "code": "winter-bouquet",
+      "title": "Зимний букет",
+      "description": "Букет месяца, собранный зимой.",
+      "icon": "/static/img/pixel-icons/stars.svg",
+      "category": "season",
+      "rule": {
+        "metric": "bouquets",
+        "count": 1
+      },
+      "season": "winter"
+    },
+    {
+      "code": "first-secret",
+      "title": "Первый секрет",
+      "description": "Найден первый секрет Starlight Valley.",
+      "icon": "/static/img/pixel/star-jar.svg",
+      "category": "collection",
+      "rule": {
+        "metric": "secrets_found",
+        "count": 1
+      },
+      "reward": "star-jar"
+    },
+    {
+      "code": "streak-30",
+      "title": "30 дней подряд",
+      "description": "Тридцать дней активности подряд — Starlight Valley открыта.",
+      "icon": "/static/img/valley/objects/star-firefly.svg",
+      "category": "goal",
+      "rule": {
+        "metric": "activity_streak",
+        "count": 30
+      }
+    },
+    {
+      "code": "streak-90",
+      "title": "90 дней подряд",
+      "description": "Девяносто дней активности подряд.",
+      "icon": "/static/img/valley/objects/glow-flower.svg",
+      "category": "goal",
+      "rule": {
+        "metric": "activity_streak",
+        "count": 90
+      }
+    }
+  ],
+  "game_worlds": [
+    {
+      "code": "starlight-valley",
+      "title": "Starlight Valley",
+      "order": 1,
+      "description": "Небесная долина с парящими островами, звёздными садами и светящимися растениями. Новые территории открываются за дни активности подряд.",
+      "background": "/static/img/valley/first-arrival/background.svg",
+      "territories": [
+        {
+          "code": "first-arrival",
+          "title": "The First Arrival",
+          "days": 30,
+          "map": [
+            16,
+            62
+          ],
+          "description": "Парящий остров с тропинкой, первые светящиеся цветы и водопад с края.",
+          "objects": [
+            {
+              "code": "penguin",
+              "kind": "creature",
+              "title": "Пингвинчик",
+              "description": "Добро пожаловать в Starlight Valley! Здесь всё открытое остаётся навсегда.",
+              "x": 30,
+              "y": 62,
+              "image": "/static/img/pixel/penguin.svg"
+            },
+            {
+              "code": "star-firefly",
+              "kind": "creature",
+              "title": "Звёздный светлячок",
+              "description": "Светлячок кружит над цветами и оставляет звёздный след.",
+              "x": 62,
+              "y": 34
+            },
+            {
+              "code": "glow-flower",
+              "kind": "decor_spot",
+              "title": "Поляна светящихся цветов",
+              "description": "Сюда можно поставить декорацию из инвентаря.",
+              "x": 48,
+              "y": 70
+            }
+          ]
+        },
+        {
+          "code": "whispering-garden",
+          "title": "Whispering Garden",
+          "days": 45,
+          "map": [
+            38,
+            34
+          ],
+          "description": "Звёздный сад: растения тихо мерцают и шепчут при наведении.",
+          "objects": [
+            {
+              "code": "glow-flower",
+              "kind": "interactive",
+              "title": "Шепчущий цветок",
+              "description": "Цветок засветился и тихо шепчет: «Всё получится шаг за шагом».",
+              "x": 28,
+              "y": 64
+            },
+            {
+              "code": "cloud-whale",
+              "kind": "creature",
+              "title": "Облачный кит",
+              "description": "Кит медленно проплывает над садом и выпускает облачко-фонтанчик.",
+              "x": 66,
+              "y": 26
+            },
+            {
+              "code": "secret-star",
+              "kind": "secret",
+              "title": "Упавшая звезда",
+              "description": "В траве светится маленькая звезда.",
+              "x": 78,
+              "y": 72,
+              "hidden": true
+            }
+          ]
+        },
+        {
+          "code": "moonlit-observatory",
+          "title": "Moonlit Observatory",
+          "days": 60,
+          "map": [
+            62,
+            58
+          ],
+          "description": "Башня с телескопом в лавандовом лунном свете.",
+          "objects": [
+            {
+              "code": "telescope",
+              "kind": "interactive",
+              "title": "Телескоп",
+              "description": "В телескопе видно созвездие в форме цветка.",
+              "x": 58,
+              "y": 46
+            },
+            {
+              "code": "moon-owl",
+              "kind": "creature",
+              "title": "Лунная сова",
+              "description": "Сова моргает: «Ночью звёзды видно лучше всего».",
+              "x": 30,
+              "y": 30
+            }
+          ]
+        },
+        {
+          "code": "starlight-bridge",
+          "title": "The Starlight Bridge",
+          "days": 75,
+          "map": [
+            80,
+            30
+          ],
+          "description": "Светящийся мост между островами, за ним — новая территория.",
+          "objects": [
+            {
+              "code": "lantern",
+              "kind": "interactive",
+              "title": "Фонарь",
+              "description": "Фонарь зажёгся, и мост засиял ярче.",
+              "x": 24,
+              "y": 52
+            },
+            {
+              "code": "star-bell",
+              "kind": "interactive",
+              "title": "Звёздный колокольчик",
+              "description": "Колокольчик тихо звенит, и над мостом вспыхивают искры.",
+              "x": 74,
+              "y": 40
+            }
+          ]
+        },
+        {
+          "code": "hidden-sanctuary",
+          "title": "Hidden Sanctuary",
+          "days": 90,
+          "map": [
+            88,
+            70
+          ],
+          "description": "Секретное святилище с кристаллами и мягким золотым светом.",
+          "objects": [
+            {
+              "code": "star-firefly",
+              "kind": "creature",
+              "title": "Звёздный светлячок",
+              "description": "Светлячки собираются у кристаллов и мерцают в такт.",
+              "x": 30,
+              "y": 36
+            },
+            {
+              "code": "secret-crystal",
+              "kind": "secret",
+              "title": "Кристальное сердце",
+              "description": "Среди кристаллов спрятано сердце из розовых камней.",
+              "x": 70,
+              "y": 66,
+              "hidden": true,
+              "image": "/static/img/pixel/crystal-heart.svg",
+              "reward": "crystal-heart"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

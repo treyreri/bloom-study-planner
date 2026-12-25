@@ -1,3 +1,4 @@
+import PixelIcon from '../components/PixelIcon.jsx';
 /* Profile (/profile/): name, avatar, accent colour, semester goal */
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -44,14 +45,14 @@ export default function Profile() {
       const saved = await api('profile/', { method: 'PATCH', formData: data });
       render(saved);
       form.elements.avatar.value = '';
-      toast(t('profile.saved'));
+      toast(t('profile.saved'), 'info', null, 'bow');
     });
   }
 
   return (
     <>
       <div className="page-head">
-        <h1>{t('profile.heading')}</h1>
+        <h1>{t('profile.heading')} <PixelIcon name="bow" /></h1>
       </div>
 
       <div className="grid-2">
@@ -62,7 +63,7 @@ export default function Profile() {
               <div id="avatar-preview">
                 {profile?.avatar
                   ? <img className="avatar large" src={profile.avatar} alt={t('profile.avatar')} />
-                  : <span className="avatar large" aria-hidden="true">🌷</span>}
+                  : <span className="avatar large" aria-hidden="true"><PixelIcon name="avatar" /></span>}
               </div>
               <div>
                 <div id="profile-username" style={{ fontSize: '1.3rem' }}>{profile ? profile.username : ''}</div>

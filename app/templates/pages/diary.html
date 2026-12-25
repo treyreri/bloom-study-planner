@@ -1,0 +1,99 @@
+{% extends "app.html" %}
+{% from "macros/pixel.html" import icon %}
+{% block title %}{{ t('diary.title') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Diary {{ icon("mail") }}</h1>
+  <p class="muted">{{ t('diary.subtitle') }}</p>
+</div>
+
+<div class="chips" role="tablist" aria-label="{{ t('diary.sections') }}" style="margin-bottom:14px">
+  <button type="button" class="chip" role="tab" data-tab="reflections" aria-selected="true">{{ icon("mail") }} {{ t('diary.reflection') }}</button>
+  <button type="button" class="chip" role="tab" data-tab="entries" aria-selected="false">{{ icon("edit") }} {{ t('diary.tabEntries') }}</button>
+  <button type="button" class="chip" role="tab" data-tab="archive" aria-selected="false">{{ icon("archive") }} {{ t('diary.tabArchive') }}</button>
+  <button type="button" class="chip" role="tab" data-tab="on-this-day" aria-selected="false">{{ icon("calendar") }} {{ t('diary.tabOnThisDay') }}</button>
+</div>
+
+<section class="tab-panel" data-panel="reflections">
+<div class="grid-2">
+  <section class="card" aria-labelledby="reflection-title">
+    <h2 id="reflection-title">{{ t('diary.reflection') }}</h2>
+    <form id="reflection-form" novalidate>
+      <div class="field">
+        <label for="week-start">{{ t('diary.week') }}</label>
+        <input type="date" id="week-start" name="week_start" required>
+        <span class="helptext" id="week-range"></span>
+      </div>
+      <fieldset class="mood-picker">
+        <legend>{{ t('diary.mood') }}</legend>
+        {% for n in range(1, 6) %}{% set mood = t('diary.moods')[n - 1] %}
+        <input type="radio" name="mood" id="mood-{{ n }}" value="{{ n }}">
+        <label for="mood-{{ n }}" title="{{ mood }}">{{ icon("mood" ~ n, mood) }}</label>
+        {% endfor %}
+      </fieldset>
+      <div class="field"><label for="proud-of">{{ t('diary.proud') }}</label><textarea id="proud-of" name="proud_of" rows="3"></textarea></div>
+      <div class="field"><label for="failed">{{ t('diary.failed') }}</label><textarea id="failed" name="failed" rows="3"></textarea></div>
+      <div class="field"><label for="carry-over">{{ t('diary.carryLabel') }}</label><textarea id="carry-over" name="carry_over" rows="3"></textarea></div>
+      <div class="field"><label for="next-plan">{{ t('diary.nextPlan') }}</label><textarea id="next-plan" name="next_week_plan" rows="3"></textarea></div>
+      <p class="form-error" role="alert"></p>
+      <button type="submit" class="btn" id="reflection-submit">{{ t('common.save') }}</button>
+    </form>
+    <p style="margin:12px 0 0"><a class="small" href="/review/">{{ icon("stars") }} {{ t('diary.reviewLink') }} {{ icon("right") }}</a></p>
+  </section>
+
+  <section aria-labelledby="feed-title">
+    <h2 id="feed-title">{{ t('diary.feed') }}</h2>
+    <div class="grid" id="reflection-feed"></div>
+  </section>
+</div>
+</section>
+
+<section class="tab-panel" data-panel="entries" hidden>
+  <div class="grid-2">
+    <section class="card" aria-labelledby="entry-form-title">
+      <h2 id="entry-form-title">{{ t('diary.garden') }}</h2>
+      <form id="entry-form" novalidate>
+        <div class="field"><label for="entry-title">{{ t('diary.entryTitle') }}</label><input type="text" id="entry-title" name="title" maxlength="200" required></div>
+        <div class="field-row">
+          <div class="field"><label for="entry-date">{{ t('common.date') }}</label><input type="date" id="entry-date" name="date"></div>
+          <div class="field"><label for="entry-tags">{{ t('diary.tags') }}</label><input type="text" id="entry-tags" name="tags" placeholder="{{ t('diary.tagsPlaceholder') }}"></div>
+        </div>
+        <fieldset class="mood-picker">
+          <legend>{{ t('diary.moodOptional') }}</legend>
+          {% for n in range(1, 6) %}{% set mood = t('diary.moods')[n - 1] %}
+          <input type="radio" id="entry-mood-{{ n }}" name="mood" value="{{ n }}">
+          <label for="entry-mood-{{ n }}" title="{{ mood }}">{{ icon("mood" ~ n, mood) }}</label>
+          {% endfor %}
+        </fieldset>
+        <div class="field"><label for="entry-text">{{ t('diary.text') }}</label><textarea id="entry-text" name="text" rows="5"></textarea></div>
+        <div class="field"><label for="entry-photos">{{ t('diary.photos') }}</label><input type="file" id="entry-photos" name="photos" accept="image/jpeg,image/png,image/webp" multiple>
+          <p class="helptext small">{{ t('diary.photosHelp') }}</p></div>
+        <p class="form-error" role="alert"></p>
+        <button type="submit" class="btn">{{ t('diary.saveEntry') }}</button>
+      </form>
+    </section>
+    <section aria-labelledby="entries-list-title">
+      <h2 id="entries-list-title">{{ t('diary.tabEntries') }}</h2>
+      <form id="entry-search" role="search" class="capsule" style="margin-bottom:10px">
+        <label for="entry-search-input" class="visually-hidden">{{ t('diary.searchLabel') }}</label>
+        <input type="search" id="entry-search-input" name="search" placeholder="{{ t('diary.searchPlaceholder') }}">
+        <button type="submit" class="btn">{{ t('diary.find') }}</button>
+      </form>
+      <p class="small muted" id="entry-filter-note" hidden></p>
+      <div class="grid" id="entry-list"></div>
+    </section>
+  </div>
+</section>
+
+<section class="tab-panel" data-panel="archive" hidden>
+  <section class="panel"><h2>{{ t('diary.archiveTitle') }}</h2><div class="archive-list" id="archive-list"></div></section>
+</section>
+
+<section class="tab-panel" data-panel="on-this-day" hidden>
+  <section class="panel on-this-day"><h2>{{ t('diary.onThisDayTitle') }}</h2><div class="grid" id="otd-list"></div></section>
+</section>
+{% endblock %}
+{% block page_scripts %}
+<script type="module" src="/static/js/diary.js?v={{ static_version() }}"></script>
+<script type="module" src="/static/js/journal.js?v={{ static_version() }}"></script>
+{% endblock %}

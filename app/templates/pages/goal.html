@@ -1,0 +1,46 @@
+{% extends "app.html" %}
+{% from "macros/pixel.html" import icon, pixel %}
+{% block title %}{{ goal.title }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <a class="small" href="/goals/">{{ icon("left") }} {{ t('goals.title') }}</a>
+    <h1 id="goal-heading">{{ goal.title }}</h1>
+    <p class="muted" id="goal-meta"></p>
+  </div>
+</div>
+<div id="goal-page" data-id="{{ goal.id }}">
+  <section class="card" aria-labelledby="journey-title">
+    <div class="panel-head">
+      <h2 id="journey-title">{{ t('goals.journey') }}</h2>
+      <strong id="goal-progress"></strong>
+    </div>
+    <div id="goal-bar"></div>
+    <ol class="journey" id="journey"></ol>
+    <div class="dialog-actions" style="justify-content:flex-start;margin-top:12px">
+      <button type="button" class="btn ghost" id="goal-done"></button>
+      <span id="goal-delete-slot"></span>
+    </div>
+  </section>
+  <div class="grid-2" style="margin-top:18px">
+    <section class="panel" aria-labelledby="ms-new-title">
+      <h2 id="ms-new-title">{{ t('goals.newMilestone') }}</h2>
+      <form id="milestone-form" novalidate>
+        <div class="field"><label for="ms-title">{{ t('common.title') }}</label><input class="input" type="text" id="ms-title" name="title" maxlength="200" required></div>
+        <div class="field"><label for="ms-description">{{ t('tasks.description') }}</label><textarea class="input" id="ms-description" name="description" rows="2"></textarea></div>
+        <div class="field-row">
+          <div class="field"><label for="ms-start">{{ t('goals.start') }}</label><input class="input" type="date" id="ms-start" name="start_date"></div>
+          <div class="field"><label for="ms-due">{{ t('goals.end') }}</label><input class="input" type="date" id="ms-due" name="due_date"></div>
+        </div>
+        <p class="form-error" role="alert"></p>
+        <button type="submit" class="btn">{{ t('goals.addMilestone') }}</button>
+      </form>
+    </section>
+    <section class="panel" aria-labelledby="ms-detail-title" id="ms-detail" hidden>
+      <h2 id="ms-detail-title"></h2>
+      <div id="ms-detail-body"></div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block page_scripts %}<script type="module" src="/static/js/goal.js?v={{ static_version() }}"></script>{% endblock %}

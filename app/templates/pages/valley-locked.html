@@ -1,0 +1,17 @@
+{% extends "app.html" %}
+{% from "macros/pixel.html" import icon, pixel %}
+{% block title %}{{ territory.title }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <a class="small" href="/valley/">{{ icon("left") }} {{ t('valley.mapLink') }}</a>
+    <h1>{{ territory.title }}</h1>
+  </div>
+</div>
+<section class="valley-locked card" aria-label="{{ t('valley.lockedLabel', title=territory.title, days=days) }}">
+  <span class="valley-silhouette big" aria-hidden="true">{{ days }}</span>
+  <p><strong>{{ t('valley.locked') }}</strong></p>
+  <p>{{ ref(hint) }}</p>
+  <a class="btn" href="/today/">{{ t('valley.toToday') }}</a>
+</section>
+{% endblock %}

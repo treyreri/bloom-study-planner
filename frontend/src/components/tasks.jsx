@@ -1,3 +1,4 @@
+import PixelIcon from './PixelIcon.jsx';
 /* ==========================================================================
    Tasks: shared task components (used on Today, Month and Tasks pages).
    Ported 1:1 from the former vanilla-JS tasks code (same markup).
@@ -5,7 +6,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, getAll } from '../api/client.js';
-import { PRIORITY_EMOJI, formValues, formatDate, iso, priorityText, toast, today } from '../lib/bloom.js';
+import { PRIORITY_ICON, formValues, formatDate, iso, priorityText, toast, today } from '../lib/bloom.js';
 import { FormError, HeartButton, SubjectOptions, useBusy } from './ui.jsx';
 
 /**
@@ -33,7 +34,7 @@ export function TaskItem({ task, isDone, onChange = () => {}, onEdit, showDate =
     try {
       const moved = await api(`tasks/${task.id}/move-tomorrow/`, { method: 'POST' });
       Object.assign(task, moved);
-      toast(t('tasks.moved', { date: formatDate(task.date) }));
+      toast(t('tasks.moved', { date: formatDate(task.date) }), 'info', null, 'stars');
       onChange('moved', task);
     } catch (error) {
       toast(error.message, 'error');
@@ -76,7 +77,7 @@ export function TaskItem({ task, isDone, onChange = () => {}, onEdit, showDate =
             <span className="badge dot" style={{ '--dot': task.subject_color }}>{task.subject_name}</span>
           )}
           <span className={'badge' + (task.priority === 'high' ? ' high' : '')} title={t('priority.title', { label: priorityLabel })}>
-            {PRIORITY_EMOJI[task.priority]} {priorityLabel}
+            <PixelIcon name={PRIORITY_ICON[task.priority]} /> {priorityLabel}
           </span>
         </div>
       </div>
@@ -85,12 +86,12 @@ export function TaskItem({ task, isDone, onChange = () => {}, onEdit, showDate =
           <button
             type="button" className="icon-btn" title={t('tasks.moveTomorrow')}
             aria-label={t('tasks.moveTomorrowItem', { title: task.title })} disabled={moving} onClick={move}
-          >→</button>
+          ><PixelIcon name="right" /></button>
         )}
         <button
           type="button" className="icon-btn delete" title={t('common.delete')} aria-label={t('common.deleteItem', { name: task.title })}
           disabled={deleting} onClick={remove}
-        >✕</button>
+        ><PixelIcon name="close" /></button>
       </div>
     </li>
   );
@@ -146,7 +147,7 @@ export const TaskDialog = forwardRef(function TaskDialog(_props, ref) {
       const updated = await api(`tasks/${task.id}/`, { method: 'PATCH', body: values });
       Object.assign(task, updated);
       dialogRef.current.close();
-      toast(t('common.saved'));
+      toast(t('common.saved'), 'info', null, 'heart');
       onChange('updated', task);
     });
   }
@@ -154,7 +155,7 @@ export const TaskDialog = forwardRef(function TaskDialog(_props, ref) {
   return (
     <dialog id="task-dialog" aria-labelledby="task-dialog-title" ref={dialogRef}>
       <form id="task-edit-form" noValidate ref={formRef} onSubmit={submit}>
-        <h2 id="task-dialog-title">{t('tasks.dialogTitle')}</h2>
+        <h2 id="task-dialog-title">{t('tasks.dialogTitle')} <PixelIcon name="heart" /></h2>
         <div className="field">
           <label htmlFor="edit-title">{t('common.title')}</label>
           <input type="text" id="edit-title" name="title" maxLength="200" required />
@@ -187,7 +188,7 @@ export const TaskDialog = forwardRef(function TaskDialog(_props, ref) {
   );
 });
 
-/** <option>s 🌸 низкий / 🌷 средний / 🌹 высокий */
+/** Native options use localized priority names. */
 export function PriorityOptions() {
   useTranslation();   // re-render on language change
   return ['low', 'mid', 'high'].map((p) => <option key={p} value={p}>{priorityText(p)}</option>);

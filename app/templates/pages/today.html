@@ -1,0 +1,76 @@
+{% extends "app.html" %}
+{% from "macros/pixel.html" import icon, pixel %}
+{% block title %}{{ t('today.title') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1><span id="greeting">{{ t('today.hello') }}</span> {{ icon("tulip") }}</h1>
+    <p class="muted" id="today-date"></p>
+  </div>
+  <a class="btn" href="/focus/?start=1">{{ t('today.startPomodoro') }} {{ icon("tomato") }}</a>
+</div>
+
+<div class="dashboard">
+  <div class="grid">
+    <section class="card reset-offer" id="reset-offer" aria-labelledby="reset-offer-title" hidden>
+      {{ pixel("penguin", 64) }}
+      <div class="grow">
+        <h2 id="reset-offer-title">{{ t('today.resetTitle') }}</h2>
+        <p class="small">{{ t('today.resetText') }}</p>
+        <div class="routine-actions">
+          <a class="btn" href="/reset/">{{ t('today.resetOpen') }}</a>
+          <button type="button" class="btn ghost" id="reset-skip">{{ t('today.resetLater') }}</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="{{ t('today.quote') }}">
+      <blockquote class="quote" id="quote"><p class="loading">{{ t('common.loading') }} {{ icon("seedling") }}</p></blockquote>
+    </section>
+
+    <section class="card" aria-labelledby="tasks-title">
+      <div class="panel-head">
+        <h2 id="tasks-title">{{ t('today.tasksTitle') }} {{ icon("heart") }}</h2>
+        <span class="muted small" id="tasks-count"></span>
+      </div>
+      <form id="today-add" novalidate>
+        <div class="capsule">
+          <label for="today-add-title" class="visually-hidden">{{ t('today.newTask') }}</label>
+          <input type="text" id="today-add-title" name="title" maxlength="200" placeholder="{{ t('today.newTask') }}" autocomplete="off">
+          <button type="submit" class="btn" aria-label="{{ t('today.addTask') }}">+</button>
+        </div>
+        <p class="form-error" role="alert"></p>
+      </form>
+      <ul class="task-list" id="today-tasks" style="margin-top:8px"></ul>
+    </section>
+  </div>
+
+  <div class="grid">
+    <section class="panel" aria-labelledby="deadline-title">
+      <div class="panel-head">
+        <h2 id="deadline-title">{{ t('today.deadlineTitle') }}</h2>
+        <a class="small" href="/study/#deadlines">{{ t('today.all') }} {{ icon("right") }}</a>
+      </div>
+      <div id="deadline"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="habits-title">
+      <div class="panel-head">
+        <h2 id="habits-title">{{ t('today.habitsTitle') }} {{ icon("stars") }}</h2>
+        <a class="small" href="/habits/">{{ t('today.tracker') }} {{ icon("right") }}</a>
+      </div>
+      <ul class="list" id="today-habits"></ul>
+    </section>
+
+    <section class="panel" aria-labelledby="flower-title">
+      <div class="panel-head">
+        <h2 id="flower-title">{{ t('today.flowerTitle') }}</h2>
+        <a class="small" href="/month/">{{ t('today.monthLink') }} {{ icon("right") }}</a>
+      </div>
+      <div id="flower"></div>
+    </section>
+  </div>
+</div>
+{% include "macros/task_dialog.html" %}
+{% endblock %}
+{% block page_scripts %}<script type="module" src="/static/js/today.js?v={{ static_version() }}"></script>{% endblock %}

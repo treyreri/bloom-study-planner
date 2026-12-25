@@ -1,3 +1,4 @@
+import PixelIcon from './PixelIcon.jsx';
 /*
   Login / registration card. The fields, help texts and error lists are the
   same markup the former Django template rendered for these forms, and
@@ -71,7 +72,7 @@ export default function AuthForm({ kind, title, heading, fields, submitLabel, fo
       </header>
       <main className="auth-wrap">
         <form className="card auth-card" method="post" noValidate ref={formRef} onSubmit={submit}>
-          <h1>{heading}</h1>
+          <h1>{heading} <PixelIcon name={kind === 'login' ? 'tulip' : 'seedling'} /></h1>
           <ErrorList errors={errors.__all__} />
           {fields.map((f) => {
             const help = f.help && t(f.help, { returnObjects: true });

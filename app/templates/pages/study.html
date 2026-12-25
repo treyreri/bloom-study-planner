@@ -1,0 +1,110 @@
+{% extends "app.html" %}
+{% from "macros/pixel.html" import icon %}
+{% block title %}{{ t('study.title') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Study {{ icon("books") }}</h1>
+  <nav class="chips" aria-label="{{ t('study.sections') }}">
+    <a class="chip" href="#subjects">{{ t('study.subjects') }}</a>
+    <a class="chip" href="#deadlines">{{ t('study.deadlines') }}</a>
+    <a class="chip" href="#schedule">{{ t('study.schedule') }}</a>
+  </nav>
+</div>
+
+<div class="grid-2">
+  <section class="card" id="subjects" aria-labelledby="subjects-title">
+    <h2 id="subjects-title">{{ t('study.subjects') }}</h2>
+    <form id="subject-form" novalidate>
+      <div class="field-row">
+        <div class="field" style="flex:2 1 180px">
+          <label for="subject-name">{{ t('common.title') }}</label>
+          <input type="text" id="subject-name" name="name" maxlength="100" required>
+        </div>
+        <div class="field" style="flex:0 0 auto">
+          <label for="subject-color">{{ t('study.color') }}</label>
+          <input type="color" id="subject-color" name="color" value="#FF0080">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="subject-teacher">{{ t('study.teacher') }}</label>
+          <input type="text" id="subject-teacher" name="teacher" maxlength="150">
+        </div>
+        <div class="field">
+          <label for="subject-room">{{ t('study.roomLabel') }}</label>
+          <input type="text" id="subject-room" name="room" maxlength="50">
+        </div>
+      </div>
+      <p class="form-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn ghost" data-cancel hidden>{{ t('common.cancel') }}</button>
+        <button type="submit" class="btn" data-add="{{ t('study.addSubject') }}">{{ t('study.addSubject') }}</button>
+      </div>
+    </form>
+    <ul class="list" id="subject-list" style="margin-top:8px"></ul>
+  </section>
+
+  <section class="panel" id="deadlines" aria-labelledby="deadlines-title">
+    <h2 id="deadlines-title">{{ t('study.deadlinesTitle') }} {{ icon("clock") }}</h2>
+    <div id="upcoming" style="margin-bottom:10px"></div>
+    <form id="deadline-form" novalidate>
+      <div class="field">
+        <label for="deadline-title">{{ t('study.whatDue') }}</label>
+        <input type="text" id="deadline-title" name="title" maxlength="200" required>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="deadline-kind">{{ t('study.kind') }}</label>
+          <select id="deadline-kind" name="kind">
+            {% for kind in ["exam", "test", "coursework", "homework"] %}<option value="{{ kind }}">{{ t('kindOptions.' ~ kind) }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="deadline-date">{{ t('common.date') }}</label>
+          <input type="date" id="deadline-date" name="due_date" required>
+        </div>
+        <div class="field">
+          <label for="deadline-subject">{{ t('common.subject') }}</label>
+          <select id="deadline-subject" name="subject_id" data-subject-select required></select>
+        </div>
+      </div>
+      <p class="form-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn ghost" data-cancel hidden>{{ t('common.cancel') }}</button>
+        <button type="submit" class="btn" data-add="{{ t('study.addDeadline') }}">{{ t('study.addDeadline') }}</button>
+      </div>
+    </form>
+    <ul class="list" id="deadline-list" style="margin-top:8px"></ul>
+  </section>
+</div>
+
+<section class="panel" id="schedule" aria-labelledby="schedule-title" style="margin-top:16px">
+  <h2 id="schedule-title">{{ t('study.scheduleTitle') }}</h2>
+  <form id="slot-form" class="field-row" novalidate style="align-items:flex-end">
+    <div class="field">
+      <label for="slot-subject">{{ t('common.subject') }}</label>
+      <select id="slot-subject" name="subject_id" data-subject-select required></select>
+    </div>
+    <div class="field">
+      <label for="slot-weekday">{{ t('study.day') }}</label>
+      <select id="slot-weekday" name="weekday">
+        {% for name in t('study.weekdays') %}<option value="{{ loop.index0 }}">{{ name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="slot-start">{{ t('study.start') }}</label>
+      <input type="time" id="slot-start" name="start_time" value="09:00" required>
+    </div>
+    <div class="field">
+      <label for="slot-end">{{ t('study.end') }}</label>
+      <input type="time" id="slot-end" name="end_time" value="10:30" required>
+    </div>
+    <div class="field" style="flex:0 0 auto">
+      <button type="submit" class="btn">{{ t('study.addSlot') }}</button>
+    </div>
+    <p class="form-error" role="alert" style="flex-basis:100%"></p>
+  </form>
+  <div class="scroll-x"><div class="week-grid" id="week-grid"></div></div>
+</section>
+{% endblock %}
+{% block page_scripts %}<script type="module" src="/static/js/study.js?v={{ static_version() }}"></script>{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "macros/pixel.html" import icon %}
+{# Layout of every page after login, as the old AppLayout: sidebar on desktop, bottom bar with
+   5 icons + "Ещё" sheet on phones, slim top bar with the RU | EN switch (and the bell on Today). #}
+{% block body %}
+<div class="app">
+  <aside class="sidebar" aria-label="{{ t('nav.mainMenu') }}">
+    <a class="brand" href="/today/"><img src="/static/img/hearts/heart-mid.svg" alt=""> Mooni</a>
+    <nav>
+      {% for key, url, label, ico, _ in nav_items %}
+      <a class="nav-link" href="{{ url }}"{% if active == key %} aria-current="page"{% endif %}><span class="icon" aria-hidden="true">{{ icon(ico) }}</span>{{ t(label) }}</a>
+      {% endfor %}
+      <div class="nav-extra">
+        {% for key, url, label, src in extra_nav %}
+        <a class="nav-link small" href="{{ url }}"{% if active == key %} aria-current="page"{% endif %}><span class="icon" aria-hidden="true"><img class="pixel" src="{{ src }}" alt="" width="24" height="24"></span>{{ t(label) }}</a>
+        {% endfor %}
+      </div>
+    </nav>
+    <div class="sidebar-user">
+      {% if profile.avatar_url %}<img class="avatar" src="{{ profile.avatar_url }}" alt="">{% else %}<span class="avatar" aria-hidden="true">{{ icon("avatar") }}</span>{% endif %}
+      <div class="who">
+        <strong>{{ profile.display_name or user.username }}</strong>
+        <button type="button" class="icon-btn small" data-logout>{{ t('nav.logoutArrow') }}</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <div class="app-top">
+      {% if active == "today" and request.url.path == "/today/" %}{% include "macros/bell.html" %}{% endif %}
+      {% include "macros/lang_switch.html" %}
+    </div>
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+<nav class="bottom-nav" aria-label="{{ t('nav.menu') }}">
+  {% for key, url, label, ico, bottom in nav_items if bottom %}
+  <a href="{{ url }}"{% if active == key %} aria-current="page"{% endif %}><span class="icon" aria-hidden="true">{{ icon(ico) }}</span>{{ t(label) }}</a>
+  {% endfor %}
+  <button type="button" data-more-toggle aria-expanded="false" aria-controls="more-sheet"><span class="icon" aria-hidden="true">{{ icon("bloom") }}</span>{{ t('nav.more') }}</button>
+</nav>
+<div class="more-sheet" id="more-sheet" hidden>
+  {% for key, url, label, ico, bottom in nav_items if not bottom %}
+  <a class="nav-link" href="{{ url }}"{% if active == key %} aria-current="page"{% endif %}><span class="icon" aria-hidden="true">{{ icon(ico) }}</span>{{ t(label) }}</a>
+  {% endfor %}
+  {% for key, url, label, src in extra_nav %}
+  <a class="nav-link" href="{{ url }}"{% if active == key %} aria-current="page"{% endif %}><span class="icon" aria-hidden="true"><img class="pixel" src="{{ src }}" alt="" width="24" height="24"></span>{{ t(label) }}</a>
+  {% endfor %}
+  <button type="button" class="nav-link icon-btn" style="width:100%" data-logout><span class="icon" aria-hidden="true">{{ icon("back") }}</span>{{ t('nav.logout') }}</button>
+</div>
+{% endblock %}
+{% block scripts %}
+<script type="module" src="/static/js/layout.js?v={{ static_version() }}"></script>
+{% block page_scripts %}{% endblock %}
+{% endblock %}

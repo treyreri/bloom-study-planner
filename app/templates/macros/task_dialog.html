@@ -1,0 +1,33 @@
+{% from "macros/pixel.html" import icon %}
+<dialog id="task-dialog" aria-labelledby="task-dialog-title">
+  <form id="task-edit-form" novalidate>
+    <h2 id="task-dialog-title">{{ t('tasks.dialogTitle') }} {{ icon("heart") }}</h2>
+    <div class="field">
+      <label for="edit-title">{{ t('common.title') }}</label>
+      <input class="input" type="text" id="edit-title" name="title" maxlength="200" required>
+    </div>
+    <div class="field">
+      <label for="edit-description">{{ t('tasks.description') }}</label>
+      <textarea class="input" id="edit-description" name="description" rows="3"></textarea>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="edit-date">{{ t('common.date') }}</label>
+        <input class="input" type="date" id="edit-date" name="date" required>
+      </div>
+      <div class="field">
+        <label for="edit-priority">{{ t('common.priority') }}</label>
+        <select class="input" id="edit-priority" name="priority" data-priority-options></select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="edit-subject">{{ t('common.subject') }}</label>
+      <select class="input" id="edit-subject" name="subject_id" data-subject-options></select>
+    </div>
+    <p class="form-error" role="alert"></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn ghost" data-close>{{ t('common.cancel') }}</button>
+      <button type="submit" class="btn">{{ t('common.save') }}</button>
+    </div>
+  </form>
+</dialog>

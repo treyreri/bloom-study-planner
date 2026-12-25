@@ -1,0 +1,4 @@
+{# RU | EN capsule toggle, as the old LangSwitch; the choice is kept in the `lang` cookie (static/js/i18n.js) #}
+<div class="lang-switch" role="group" aria-label="{{ t('lang.label') }}">
+  {% for lng in languages %}{% if not loop.first %}<span class="sep" aria-hidden="true">|</span>{% endif %}<button type="button" lang="{{ lng }}" data-lang="{{ lng }}" aria-pressed="{{ 'true' if current_lang() == lng else 'false' }}" title="{{ t('lang.' ~ lng) }}" aria-label="{{ t('lang.' ~ lng) }}">{{ lng|upper }}</button>{% endfor %}
+</div>
