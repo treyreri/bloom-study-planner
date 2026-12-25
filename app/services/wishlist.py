@@ -8,7 +8,7 @@ from app.core.timeutils import local_today
 from app.models.user import User
 from app.models.wishlist import WishItem, WishStatus
 from app.schemas.wishlist import WishCreate, WishDone, WishFilters, WishUpdate
-from app.services import events, files
+from app.services import files
 from app.services.common import patch_values
 
 
@@ -30,7 +30,6 @@ def create_wish(db: Session, user: User, data: WishCreate) -> WishItem:
     db.add(wish)
     db.commit()
     db.refresh(wish)
-    events.emit(db, user, "wish")
     return wish
 
 

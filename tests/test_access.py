@@ -175,29 +175,88 @@ def test_reset_cannot_touch_other_users_tasks(client, headers_a, b_objects):
     assert client.post("/api/v1/reset/tasks", json=body, headers=headers_a).status_code == 404
 
 
-def test_other_users_decor_is_404(client, db, headers_a, user_b, reference):
-    from sqlalchemy import select
+REMOVED_API = ["worlds/", "worlds/1", "decor/inventory", "garden/progress", "seasons/current",
+               "achievements/", "valley/", "activity/streak"]  # fmt: skip
 
-    from app.models.worlds import Decor, UserDecor
 
-    decor = db.scalar(select(Decor).where(Decor.code == "pearl-shell"))
-    item = UserDecor(user_id=user_b.id, decor_id=decor.id)
-    db.add(item)
+@pytest.mark.parametrize("path", REMOVED_API)
+def test_game_routes_are_gone(client, headers_a, path):
+    """v5.0 removed the game layer: its API answers 404 even with a token."""
+    assert client.get(f"/api/v1/{path}", headers=headers_a).status_code == 404
+
+
+def test_bouquets_need_token(client):
+    assert client.get("/api/v1/garden/bouquets").status_code == 401
+
+
+# --- v5.0 sections: universities, terms, languages, practice, writing, Future Me ---------
+
+
+@pytest.fixture
+def b_v5(db, user_b):
+    """One object of each v5.0 kind owned by user B: {url prefix: id}."""
+    from datetime import date
+
+    from app.models.admissions import Application
+    from app.models.learning import Language, Practice, Term, Topic, Track, Word
+    from app.models.writing import Letter, Prompt, WritingEntry
+
+    app = Application(user_id=user_b.id, university="Вуз B", deadline_date=date(2027, 1, 15),
+                      timezone="Asia/Dushanbe")  # fmt: skip
+    track = Track(user_id=user_b.id, title="Трек B")
+    topic = Topic(track=track, title="Тема B")
+    term = Term(topic=topic, title="Термин B", definition="Секрет B")
+    language = Language(user_id=user_b.id, name="Язык B", locale="ko")
+    word = Word(language=language, expression="비밀", translation="секрет")
+    prompt = Prompt(owner_id=user_b.id, locale="ko", genre="letter", question="Вопрос B?")
+    letter = Letter(user_id=user_b.id, envelope_title="Конверт B", body="Письмо B",
+                    open_date=date(2027, 6, 17), timezone="Asia/Dushanbe")  # fmt: skip
+    db.add_all([app, track, topic, term, language, word, prompt, letter])
+    db.flush()
+    entry = WritingEntry(language_id=language.id, title="Текст B", body="Секрет B")
+    practice = Practice(user_id=user_b.id, topic_id=topic.id, direction="term",
+                        ordered_ids=[term.id])  # fmt: skip
+    db.add_all([entry, practice])
     db.commit()
-    for method, path, kwargs in [
-        ("patch", f"decor/{item.id}/place", {"json": {"world_id": 1}}),
-        ("post", f"decor/{item.id}/remove", {}),
-        ("post", f"decor/{item.id}/memories", {"json": {"entry_id": 1}}),
-        ("delete", f"decor/{item.id}/memories?entry_id=1", {}),
-    ]:
+    return {"applications": app.id, "tracks": track.id, "topics": topic.id, "terms": term.id,
+            "languages": language.id, "words": word.id, "prompts": prompt.id,
+            "letters": letter.id, "writing": entry.id, "practice": practice.id}  # fmt: skip
+
+
+V5_RESOURCES = ["applications", "tracks", "topics", "terms", "languages", "words", "writing",
+                "letters"]  # fmt: skip
+
+
+@pytest.mark.parametrize("resource", V5_RESOURCES)
+def test_v5_lists_hide_other_users_objects(client, headers_a, b_v5, resource):
+    assert client.get(f"/api/v1/{resource}/", headers=headers_a).json() == []
+
+
+@pytest.mark.parametrize("resource", [*V5_RESOURCES, "prompts"])
+def test_v5_other_users_object_is_404(client, headers_a, b_v5, resource):
+    url = f"/api/v1/{resource}/{b_v5[resource]}"
+    if resource not in ("tracks", "topics", "prompts"):  # no GET by id for these
+        assert client.get(url, headers=headers_a).status_code == 404
+    assert (
+        client.patch(url, json={"revision": 1, "title": "x"}, headers=headers_a).status_code == 404
+    )
+    assert client.delete(url, headers=headers_a).status_code == 404
+
+
+def test_v5_other_users_nested_actions_are_404(client, headers_a, b_v5):
+    p = b_v5
+    for method, path in (("get", f"practice/{p['practice']}"),
+                         ("post", f"practice/{p['practice']}/answer"),
+                         ("get", f"words/{p['words']}/examples/"),
+                         ("get", f"applications/{p['applications']}/documents/"),
+                         ("post", f"letters/{p['letters']}/seal"),
+                         ("post", f"letters/{p['letters']}/open")):  # fmt: skip
+        kwargs = {"json": {"card_id": 1, "result": "remember"}} if "answer" in path else {}
         response = getattr(client, method)(f"/api/v1/{path}", headers=headers_a, **kwargs)
         assert response.status_code == 404, path
-    assert client.get("/api/v1/decor/inventory", headers=headers_a).json() == []
+    assert "Вопрос B?" not in client.get("/api/v1/prompts/", headers=headers_a).text
 
 
-@pytest.mark.parametrize(
-    "path", ["worlds/", "worlds/1", "decor/inventory", "garden/progress", "seasons/current",
-             "achievements/"],
-)  # fmt: skip
-def test_garden_routes_need_token(client, path):
-    assert client.get(f"/api/v1/{path}").status_code == 401
+@pytest.mark.parametrize("resource", [*V5_RESOURCES, "prompts"])
+def test_v5_routes_require_token(client, resource):
+    assert client.get(f"/api/v1/{resource}/").status_code == 401

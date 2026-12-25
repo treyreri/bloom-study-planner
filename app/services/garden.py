@@ -95,3 +95,24 @@ def lock_finished_months(db: Session, user_id: int, today: date | None = None) -
     if plans:
         db.commit()
     return len(plans)
+
+
+def bouquets(db: Session, user_id: int) -> list[dict]:
+    """«Мой сад»: every ended month, oldest first; bouquets survive any break (spec §3.9)."""
+    lock_finished_months(db, user_id)
+    plans = db.scalars(
+        select(MonthPlan)
+        .where(MonthPlan.user_id == user_id, MonthPlan.final_stage.is_not(None))
+        .order_by(MonthPlan.year, MonthPlan.month)
+    ).all()  # fmt: skip
+    rows = []
+    for plan in plans:
+        total, done = task_counts(db, plan.id)
+        flower = plan_flower(db, plan)
+        rows.append({
+            "month_id": plan.id, "year": plan.year, "month": plan.month, "title": plan.title,
+            "stage": plan.final_stage, "flower": flower.code if flower else None,
+            "sprite": flower.sprite(plan.final_stage) if flower else None,
+            "percent": int(completion_percent(done, total)),
+        })  # fmt: skip
+    return rows

@@ -10,6 +10,7 @@ from app.core.database import SessionLocal, engine
 from app.models.garden import Flower, Season
 from app.models.planner import Quote
 from app.models.user import Profile, User
+from app.models.writing import Prompt
 from app.services import users as user_service
 
 SESSION_KEY = "admin_user_id"
@@ -81,6 +82,16 @@ class FlowerAdmin(ModelView, model=Flower):
     column_default_sort = [(Flower.order, False)]
 
 
+class PromptAdmin(ModelView, model=Prompt):
+    """The shared Writing set (owner empty) and users' own prompts. Letters are never here."""
+
+    name = "Вопрос Writing"
+    name_plural = "Вопросы Writing"
+    column_list = [Prompt.id, Prompt.locale, Prompt.genre, Prompt.question, Prompt.owner_id]
+    column_searchable_list = [Prompt.question]
+    form_columns = [Prompt.locale, Prompt.genre, Prompt.question]
+
+
 def setup_admin(app: FastAPI) -> Admin:
     admin = Admin(
         app,
@@ -88,6 +99,6 @@ def setup_admin(app: FastAPI) -> Admin:
         title="Mooni — администрирование",
         authentication_backend=AdminAuth(secret_key=settings.SECRET_KEY),
     )
-    for view in (UserAdmin, ProfileAdmin, QuoteAdmin, SeasonAdmin, FlowerAdmin):
+    for view in (UserAdmin, ProfileAdmin, QuoteAdmin, SeasonAdmin, FlowerAdmin, PromptAdmin):
         admin.add_view(view)
     return admin

@@ -7,7 +7,6 @@ from sqlalchemy.orm import Session
 from app.models.diary import WeeklyReflection
 from app.models.user import User
 from app.schemas.diary import ReflectionCreate, ReflectionUpdate
-from app.services import events
 from app.services.common import conflict, patch_values
 
 DUPLICATE_WEEK = "Рефлексия за эту неделю уже есть."
@@ -37,7 +36,6 @@ def create_reflection(db: Session, user: User, data: ReflectionCreate) -> Weekly
     reflection = WeeklyReflection(user_id=user.id, **data.model_dump())
     db.add(reflection)
     reflection = _save(db, reflection)
-    events.emit(db, user, "reflection")
     return reflection
 
 

@@ -16,9 +16,17 @@
       <strong id="goal-progress"></strong>
     </div>
     <div id="goal-bar"></div>
+    <form id="goal-values" class="field-row" novalidate hidden style="align-items:flex-end">
+      <p class="grow" id="goal-values-line" style="margin:0 0 10px"></p>
+      <div class="field"><label for="goal-current">{{ t('goals.current') }}</label><input class="input" type="number" step="any" id="goal-current" name="current"></div>
+      <div class="field" style="flex:0 0 auto"><button type="submit" class="btn ghost">{{ t('common.save') }}</button></div>
+      <p class="form-error" role="alert" style="flex-basis:100%"></p>
+    </form>
     <ol class="journey" id="journey"></ol>
+    <p id="no-milestones" hidden><button type="button" class="btn ghost" id="add-first-ms">{{ t('goals.addFirstMilestone') }}</button></p>
     <div class="dialog-actions" style="justify-content:flex-start;margin-top:12px">
       <button type="button" class="btn ghost" id="goal-done"></button>
+      <label style="display:flex;gap:8px;align-items:center;color:var(--text)"><input type="checkbox" style="width:auto;min-height:0" id="goal-long"> {{ t('goals.longTermCheck') }}</label>
       <span id="goal-delete-slot"></span>
     </div>
   </section>

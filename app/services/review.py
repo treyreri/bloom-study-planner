@@ -14,9 +14,6 @@ from app.models.planner import Task
 from app.models.user import User
 from app.services import goals, habits, stats
 
-# filled by later stages (achievements earned in the week)
-ACHIEVEMENTS_OF_WEEK: list = []
-
 
 def weekly_review(db: Session, user: User, week_start: date | None = None) -> dict:
     today = local_today()
@@ -55,7 +52,6 @@ def weekly_review(db: Session, user: User, week_start: date | None = None) -> di
             WeeklyReflection.user_id == user.id, WeeklyReflection.week_start == start
         )
     )
-    achievements = [row for fn in ACHIEVEMENTS_OF_WEEK for row in fn(db, user, start, end)]
     return {
         "week_start": start, "week_end": end, "tasks_done": tasks_done, "tasks_total": tasks_total,
         "habits": [
@@ -65,7 +61,6 @@ def weekly_review(db: Session, user: User, week_start: date | None = None) -> di
         ],
         "goals": goals.goal_reads(db, list(active_goals)),
         "memories": memories,
-        "achievements": achievements,
         "pomodoro_minutes": stats.pomodoro_minutes(db, user, start, end),
         "focus_minutes": stats.focus_minutes(db, user, start, end),
         "reflection": reflection,

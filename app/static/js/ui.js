@@ -227,8 +227,8 @@ export function heartButton({ checked, label, onToggle, disabled = false }) {
   return button;
 }
 
-/** Two clicks to delete: the first asks "Точно?". */
-export function confirmButton(attrs, content, action) {
+/** Two clicks: the first one shows confirmText (default «Точно?»), the second runs action. */
+export function confirmButton(attrs, content, action, confirmText = null) {
   let armed = false;
   let timer;
   const button = el('button', { type: 'button', ...attrs }, content);
@@ -236,7 +236,7 @@ export function confirmButton(attrs, content, action) {
     if (!armed) {
       armed = true;
       button.dataset.armed = 'true';
-      button.replaceChildren(t('common.confirm'));
+      button.replaceChildren(confirmText || t('common.confirm'));
       timer = setTimeout(() => { armed = false; button.dataset.armed = 'false'; button.replaceChildren(content); }, 3000);
       return;
     }

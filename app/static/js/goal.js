@@ -1,7 +1,7 @@
 // One goal: the garden path of milestones (done = flower in bloom), tasks of a milestone.
 import { api } from './api.js';
 import { busy, confirmButton, el, empty, failed, formValues, formatDate, heartButton, iso, sprite, t, today, toast } from './ui.js';
-import { progressBar } from './goals.js';
+import { progressBar, valuesText } from './goals.js';
 
 const $ = (id) => document.getElementById(id);
 const goalId = $('goal-page').dataset.id;
@@ -76,6 +76,13 @@ function draw() {
     ...milestones.map(step),
     el('li', { class: `journey-step finish ${goal.status}` }, el('span', { class: 'journey-node' }, sprite('/static/img/pixel/goals.svg', 48)), el('div', { class: 'journey-label' }, el('strong', { text: t('goals.goalNode') }))));
   $('goal-done').textContent = t(goal.status === 'done' ? 'goals.reopen' : 'goals.markDone');
+  $('goal-long').checked = goal.long_term;
+  $('goal-values').hidden = !goal.measurable;
+  if (goal.measurable) {
+    $('goal-values-line').textContent = t('goals.valuesFrom', { initial: goal.initial, line: valuesText(goal) });
+    if (document.activeElement !== $('goal-current')) $('goal-current').value = goal.current ?? goal.initial;
+  }
+  $('no-milestones').hidden = milestones.length > 0;
   const current = milestones.find((m) => m.id === selected);
   if (current) detail(current);
 }
@@ -93,6 +100,22 @@ $('goal-done').addEventListener('click', async () => {
   if (next === 'done') toast(t('goals.doneToast'), 'info', 'stars');
   load();
 });
+$('goal-long').addEventListener('change', async (e) => {
+  await api(`goals/${goalId}`, { method: 'PATCH', body: { long_term: e.target.checked } });
+  load();
+});
+$('goal-values').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  busy(form, async () => {
+    const value = $('goal-current').value;
+    if (value === '') throw new Error(t('goals.currentRequired'));
+    await api(`goals/${goalId}`, { method: 'PATCH', body: { current: Number(value) } });
+    toast(t('common.saved'), 'info', 'heart');
+    load();
+  });
+});
+$('add-first-ms').addEventListener('click', () => { $('ms-title').focus(); $('ms-title').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
 $('goal-delete-slot').replaceWith(confirmButton({ class: 'btn ghost' }, t('goals.delete'), async () => {
   await api(`goals/${goalId}`, { method: 'DELETE' });
   location.href = '/goals/';

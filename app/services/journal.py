@@ -9,7 +9,7 @@ from app.core.timeutils import local_today
 from app.models.journal import JournalEntry, JournalPhoto, Tag, journal_entry_tags
 from app.models.user import User
 from app.schemas.journal import JournalCreate, JournalFilters, JournalUpdate, TagCreate, TagUpdate
-from app.services import events, files
+from app.services import files
 from app.services.common import conflict, patch_values
 
 MAX_PHOTOS = 10
@@ -77,7 +77,6 @@ def create_entry(db: Session, user: User, data: JournalCreate) -> JournalEntry:
     db.add(entry)
     db.commit()
     db.refresh(entry)
-    events.emit(db, user, "journal")
     return entry
 
 
@@ -110,7 +109,6 @@ async def add_photo(
     db.add(photo)
     db.commit()
     db.refresh(photo)
-    events.emit(db, user, "journal_photo")  # «Первое фото в дневнике» (photo frame)
     return photo
 
 

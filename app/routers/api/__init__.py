@@ -3,7 +3,9 @@
 from fastapi import APIRouter
 
 from app.routers.api import (
+    admissions,
     auth,
+    bag,
     braindump,
     dashboard,
     diary,
@@ -12,6 +14,7 @@ from app.routers.api import (
     goals,
     habits,
     journal,
+    learning,
     months,
     notifications,
     profile,
@@ -19,9 +22,8 @@ from app.routers.api import (
     routines,
     study,
     tasks,
-    valley,
     wishlist,
-    worlds,
+    writing,
 )
 
 api_router = APIRouter(prefix="/api/v1")
@@ -48,7 +50,17 @@ for router in (
     routines.router,
     focus.sessions,
     review.router,
-    worlds.router,
-    valley.router,
+    admissions.router,
+    bag.items,
+    bag.router,
+    learning.tracks,
+    learning.topics,
+    learning.terms,
+    learning.languages,
+    learning.words,
+    learning.practice,
+    writing.prompts,
+    writing.entries,
+    writing.letters_router,
 ):
     api_router.include_router(router)

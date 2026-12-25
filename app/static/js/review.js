@@ -31,8 +31,6 @@ async function load() {
     $('rv-memories').replaceChildren(...(r.memories.length ? r.memories.map((m) => el('li', {},
       el('a', { class: 'grow', href: `/diary/entry/${m.id}/`, text: m.title }), el('span', { class: 'small muted', text: formatDate(m.date, { day: 'numeric', month: 'short' }) })))
       : [el('li', {}, empty(t('review.noMemories'), 'mail'))]));
-    $('rv-achievements').replaceChildren(...(r.achievements.length ? r.achievements.map((a) => el('li', {}, icon('stars'), el('span', { class: 'grow', text: a.title })))
-      : [el('li', {}, empty(t('review.noAchievements'), 'stars'))]));
     const f = r.reflection;
     $('rv-reflection').replaceChildren(...(f ? [
       el('p', {}, icon(`mood${f.mood}`, t('diary.moodOf', { n: f.mood })), ` ${t('review.moodLine', { mood: t('diary.moods')[f.mood - 1] })}`),

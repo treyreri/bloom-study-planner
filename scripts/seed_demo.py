@@ -20,7 +20,8 @@ from app.core.config import settings
 from app.core.database import SessionLocal
 from app.core.security import hash_password
 from app.core.timeutils import local_today, utc_now
-from app.models.achievements import Achievement, AchievementCategory
+from app.models.admissions import Application, DocumentItem
+from app.models.bag import SubjectItem
 from app.models.braindump import BrainDumpItem
 from app.models.diary import WeeklyReflection
 from app.models.focus import FocusSession, FocusStatus, PomodoroSession
@@ -28,29 +29,15 @@ from app.models.garden import STAGES, Flower, Season
 from app.models.goals import Goal, Milestone, MilestoneStatus
 from app.models.habits import Habit, HabitCheck
 from app.models.journal import JournalEntry, JournalPhoto, Tag
+from app.models.learning import Example, Language, Term, Topic, Track, Word
 from app.models.planner import MonthPlan, Priority, Quote, Task
 from app.models.routines import Routine, RoutineStep
 from app.models.study import Deadline, DeadlineKind, ScheduleSlot, Subject
 from app.models.user import Profile, User
-from app.models.valley import (
-    ActivityDay,
-    ActivityEvent,
-    GameWorld,
-    ObjectKind,
-    Territory,
-    WorldObject,
-)
 from app.models.wishlist import WishCategory, WishItem, WishStatus
-from app.models.worlds import (
-    Decor,
-    DecorKind,
-    GardenWorld,
-    MemoryLink,
-    SeasonCollection,
-    UserDecor,
-)
-from app.services import achievements, valley
+from app.models.writing import Letter, Prompt, WritingEntry
 from app.services.garden import completion_percent, stage_for_percent
+from app.services.letters import unlock_moment
 
 DEMO_FILE = Path(__file__).with_name("demo.json")
 DEMO_PHOTO = "journal/demo-photo.png"  # fixed name: a re-run overwrites it, no orphan files
@@ -85,8 +72,15 @@ def load_reference(db: Session, data: dict | None = None) -> None:
         db.add(flower)
 
     db.flush()
-    load_garden_reference(db, data, seasons)
-    load_valley_reference(db, data)
+
+    shared = {(p.locale, p.genre, p.question) for p in db.scalars(
+        select(Prompt).where(Prompt.owner_id.is_(None))
+    )}  # fmt: skip
+    for locale, genres in data.get("prompts", {}).items():
+        for genre, questions in genres.items():
+            for question in questions:
+                if (locale, genre, question) not in shared:
+                    db.add(Prompt(owner_id=None, locale=locale, genre=genre, question=question))
 
     existing_quotes = {q.text: q for q in db.scalars(select(Quote))}
     for item in data["quotes"]:
@@ -97,92 +91,6 @@ def load_reference(db: Session, data: dict | None = None) -> None:
             quote.author = item["author"]
 
     db.commit()
-
-
-def load_garden_reference(db: Session, data: dict, seasons: dict[str, Season]) -> None:
-    """Decor, worlds, season collections and achievements (stage 9); matched by code / theme."""
-    flowers = {f.code: f for f in db.scalars(select(Flower))}
-    decors: dict[str, Decor] = {}
-    for item in data.get("decors", []):
-        decor = db.scalar(select(Decor).where(Decor.code == item["code"])) or Decor()
-        decor.code, decor.title = item["code"], item["title"]
-        decor.image = f"/static/img/pixel/{item['code']}.svg"
-        decor.kind = DecorKind(item["kind"])
-        db.add(decor)
-        decors[decor.code] = decor
-    for item in data.get("worlds", []):
-        world = (
-            db.scalar(select(GardenWorld).where(GardenWorld.theme == item["theme"]))
-            or GardenWorld()
-        )
-        world.theme, world.title, world.description = (
-            item["theme"],
-            item["title"],
-            item["description"],
-        )
-        world.order, world.unlock_rule = item["order"], item["rule"]
-        world.background = f"world-{item['theme']}"
-        world.season_id = seasons[item["season"]].id if item["season"] else None
-        world.flowers = [flowers[c] for c in item["flowers"] if c in flowers]
-        db.add(world)
-    db.flush()
-    for item in data.get("collections", []):
-        season = seasons[item["season"]]
-        collection = db.scalar(
-            select(SeasonCollection).where(
-                SeasonCollection.season_id == season.id, SeasonCollection.title == item["title"]
-            )
-        ) or SeasonCollection(season_id=season.id, title=item["title"])
-        collection.decors = [decors[c] for c in item["decors"]]
-        db.add(collection)
-    for item in data.get("achievements", []):
-        ach = (
-            db.scalar(select(Achievement).where(Achievement.code == item["code"])) or Achievement()
-        )
-        ach.code, ach.title, ach.description = item["code"], item["title"], item["description"]
-        ach.icon, ach.rule = item["icon"], item["rule"]
-        ach.category = AchievementCategory(item["category"])
-        ach.reward_decor_id = decors[item["reward"]].id if item.get("reward") else None
-        ach.season_id = seasons[item["season"]].id if item.get("season") else None
-        db.add(ach)
-
-
-def load_valley_reference(db: Session, data: dict) -> None:
-    """Starlight Valley: game worlds, territories with JSON unlock rules, objects (stage 10)."""
-    decors = {d.code: d for d in db.scalars(select(Decor))}
-    for item in data.get("game_worlds", []):
-        world = db.scalar(select(GameWorld).where(GameWorld.code == item["code"])) or GameWorld()
-        world.code, world.title, world.description = (
-            item["code"],
-            item["title"],
-            item["description"],
-        )
-        world.background, world.order, world.is_active = item["background"], item["order"], True
-        db.add(world)
-        db.flush()
-        for order, t in enumerate(item["territories"], start=1):
-            query = select(Territory).where(
-                Territory.world_id == world.id, Territory.code == t["code"]
-            )
-            territory = db.scalar(query) or Territory()
-            territory.world_id, territory.code, territory.title = world.id, t["code"], t["title"]
-            territory.description, territory.order = t["description"], order
-            territory.background = f"/static/img/valley/{t['code']}/background.svg"
-            territory.map_x, territory.map_y = t["map"]
-            territory.unlock_rule = {"type": "activity_streak", "days": t["days"]}
-            db.add(territory)
-            db.flush()
-            existing = {o.code: o for o in db.scalars(
-                select(WorldObject).where(WorldObject.territory_id == territory.id))}  # fmt: skip
-            for o in t["objects"]:
-                obj = existing.get(o["code"]) or WorldObject(territory_id=territory.id)
-                obj.code, obj.kind, obj.title = o["code"], ObjectKind(o["kind"]), o["title"]
-                obj.description = o["description"]
-                obj.image = o.get("image") or f"/static/img/valley/objects/{o['code']}.svg"
-                obj.pos_x, obj.pos_y = o["x"], o["y"]
-                obj.is_hidden = bool(o.get("hidden"))
-                obj.reward_decor_id = decors[o["reward"]].id if o.get("reward") else None
-                db.add(obj)
 
 
 def demo_photo() -> bytes:
@@ -255,6 +163,68 @@ def load_demo_user(db: Session, data: dict | None = None, today: date | None = N
                 end_time=end,
             )
         )
+
+    for name, titles in data.get("subject_items", {}).items():
+        for title in titles:
+            db.add(SubjectItem(subject_id=subjects[name].id, title=title.strip()))
+
+    for item in data.get("applications", []):
+        app = Application(
+            user_id=user.id, university=item["university"], program=item["program"],
+            round=item["round"], deadline_date=today + timedelta(days=item["due_days"]),
+            deadline_time=time.fromisoformat(item["time"]) if item["time"] else None,
+            timezone=item["timezone"], portal_url=item["portal_url"],
+        )  # fmt: skip
+        app.documents = [
+            DocumentItem(title=title, position=i, ready=ready)
+            for i, (title, ready) in enumerate(item["documents"])
+        ]
+        db.add(app)
+
+    for item in data.get("tracks", []):
+        track = Track(user_id=user.id, title=item["title"])
+        track.topics = [
+            Topic(title=topic["title"], terms=[Term(**term) for term in topic["terms"]])
+            for topic in item["topics"]
+        ]
+        db.add(track)
+
+    for item in data.get("languages", []):
+        language = Language(user_id=user.id, name=item["name"], locale=item["locale"],
+                            direction=item["direction"])  # fmt: skip
+        db.add(language)
+        db.flush()
+        for word in item["words"]:
+            db.add(Word(
+                language_id=language.id, expression=word["expression"],
+                translation=word["translation"], pronunciation=word["pronunciation"],
+                notes=word["notes"],
+                examples=[Example(sentence=s, translation=tr, position=i)
+                          for i, (s, tr) in enumerate(word["examples"])],
+            ))  # fmt: skip
+
+    languages = {lang.name: lang for lang in db.scalars(
+        select(Language).where(Language.user_id == user.id)
+    )}  # fmt: skip
+    for item in data.get("writing", []):
+        db.add(WritingEntry(
+            language_id=languages[item["language"]].id, title=item["title"],
+            prompt_snapshot=item["prompt"], body=item["body"], status=item["status"],
+        ))  # fmt: skip
+
+    now = utc_now()
+    for item in data.get("letters", []):
+        # one letter waits for its date, the other one's date has already passed (for the demo)
+        if "open_date" in item:
+            open_date = date.fromisoformat(item["open_date"])
+        else:
+            open_date = today - timedelta(days=item["open_days_ago"])
+        db.add(Letter(
+            user_id=user.id, envelope_title=item["envelope_title"], body=item["body"],
+            open_date=open_date, timezone=item["timezone"],
+            unlock_at=unlock_moment(open_date, item["timezone"]),
+            sealed_at=now - timedelta(days=item["sealed_days_ago"]),
+        ))  # fmt: skip
 
     for item in data["deadlines"]:
         db.add(
@@ -370,8 +340,11 @@ def load_demo_user(db: Session, data: dict | None = None, today: date | None = N
     month_last = calendar.monthrange(today.year, today.month)[1]
     for item in data.get("goals", []):
         goal = Goal(user_id=user.id, title=item["title"], description=item["description"],
-                    start_date=today - timedelta(days=30),
-                    due_date=today + timedelta(days=item["due_days"]))  # fmt: skip
+                    start_date=today - timedelta(days=item.get("start_days_ago", 30)),
+                    due_date=today + timedelta(days=item["due_days"]),
+                    long_term=item.get("long_term", False), initial=item.get("initial"),
+                    current=item.get("current"), target=item.get("target"),
+                    unit=item.get("unit", ""))  # fmt: skip
         db.add(goal)
         db.flush()
         for order, ms in enumerate(item["milestones"]):
@@ -420,7 +393,7 @@ def load_demo_user(db: Session, data: dict | None = None, today: date | None = N
             mood=item["mood"],
             tags=[tags[name] for name in item["tags"]],
         )
-        if item.get("photo"):  # earns «Первое фото в дневнике» → the photo frame
+        if item.get("photo"):  # a generated picture, so the demo shows an entry with a photo
             target = settings.MEDIA_DIR / DEMO_PHOTO
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(demo_photo())
@@ -450,31 +423,6 @@ def load_demo_user(db: Session, data: dict | None = None, today: date | None = N
 
     db.commit()
 
-    # activity days in a row up to today, then the valley opens what the streak has reached
-    events = list(ActivityEvent)
-    for n in range(data.get("activity_streak_days", 0)):
-        event = events[n % len(events)]
-        db.add(ActivityDay(user_id=user.id, date=today - timedelta(days=n), first_event=event))
-    db.commit()
-    valley.check_unlocks(db, user)
-
-    # what the demo history has earned: achievements, decor, worlds (stage 9)
-    achievements.check(db, user)
-    worlds_by_theme = {w.theme: w for w in db.scalars(select(GardenWorld))}
-    inventory = {
-        ud.decor.code: ud
-        for ud in db.scalars(select(UserDecor).where(UserDecor.user_id == user.id))
-    }
-    entries = db.scalars(select(JournalEntry).where(JournalEntry.user_id == user.id)
-                         .order_by(JournalEntry.date.desc()).limit(2)).all()  # fmt: skip
-    for code, theme, x, y in data.get("placed_decor", []):
-        item, world = inventory.get(code), worlds_by_theme.get(theme)
-        if item is None or world is None:
-            continue
-        item.world_id, item.pos_x, item.pos_y, item.is_placed = world.id, x, y, True
-        if item.decor.kind is DecorKind.memory:
-            item.memories = [MemoryLink(entry_id=e.id) for e in entries]
-    db.commit()
     return user
 
 

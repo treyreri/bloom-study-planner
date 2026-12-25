@@ -4,7 +4,7 @@ from pathlib import Path
 
 from fastapi.templating import Jinja2Templates
 
-from app.core.config import BASE_DIR
+from app.core.config import BASE_DIR, settings
 from app.core.i18n import LANGUAGES, current_lang, ref_text, t_markup, translate
 
 APP_DIR = BASE_DIR / "app"
@@ -30,7 +30,6 @@ EXTRA_NAV = [
     ("wishlist", "/wishlist/", "nav.wishlist", "/static/img/pixel/wishlist.svg"),
     ("goals", "/goals/", "nav.goals", "/static/img/pixel/goals.svg"),
     ("routines", "/routines/", "nav.routines", "/static/img/pixel/moon-star.svg"),
-    ("valley", "/valley/", "nav.valley", "/static/img/pixel/valley.svg"),
 ]
 
 
@@ -49,6 +48,7 @@ templates.env.globals.update(
     ref=ref_text,
     current_lang=lambda: current_lang.get(),
     languages=LANGUAGES,
+    site_tz=settings.TIME_ZONE,
 )
 
 

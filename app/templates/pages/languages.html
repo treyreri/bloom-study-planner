@@ -1,0 +1,57 @@
+{% extends "app.html" %}
+{% from "macros/pixel.html" import icon %}
+{% block title %}{{ t('lang.title') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <a class="small" href="/study/">{{ icon("left") }} {{ t('nav.study') }}</a>
+    <h1>{{ t('lang.title') }} {{ icon("flag") }}</h1>
+  </div>
+</div>
+<div class="grid-2">
+  <section class="panel" aria-labelledby="lang-list-title">
+    <h2 id="lang-list-title">{{ t('lang.mine') }}</h2>
+    <div id="lang-list"></div>
+    <form id="lang-form" novalidate style="margin-top:10px">
+      <div class="field"><label for="lang-name">{{ t('lang.name') }}</label><input class="input" type="text" id="lang-name" name="name" maxlength="100" required placeholder="{{ t('lang.namePlaceholder') }}"></div>
+      <div class="field-row">
+        <div class="field"><label for="lang-locale">{{ t('lang.locale') }}</label><input class="input" type="text" id="lang-locale" name="locale" maxlength="20" placeholder="ko" autocomplete="off"></div>
+        <div class="field"><label for="lang-dir">{{ t('lang.direction') }}</label>
+          <select class="input" id="lang-dir" name="direction">
+            <option value="ltr">{{ t('lang.ltr') }}</option>
+            <option value="rtl">{{ t('lang.rtl') }}</option>
+          </select>
+        </div>
+      </div>
+      <p class="form-error" role="alert"></p>
+      <button type="submit" class="btn">{{ t('lang.create') }}</button>
+    </form>
+  </section>
+  <section class="card" aria-labelledby="lang-title">
+    <div id="lang-view"></div>
+  </section>
+</div>
+<section class="card" id="practice" style="margin-top:18px" hidden></section>
+<dialog id="word-dialog" aria-labelledby="word-dialog-title">
+  <h2 id="word-dialog-title"></h2>
+  <form id="word-form" novalidate>
+    <div class="field-row">
+      <div class="field"><label for="word-expression">{{ t('lang.expression') }}</label><input class="input" type="text" id="word-expression" name="expression" maxlength="300" required dir="auto" autocomplete="off"></div>
+      <div class="field"><label for="word-translation">{{ t('lang.translation') }}</label><input class="input" type="text" id="word-translation" name="translation" maxlength="300" required dir="auto" autocomplete="off"></div>
+    </div>
+    <div class="field"><label for="word-pronunciation">{{ t('lang.pronunciation') }}</label><input class="input" type="text" id="word-pronunciation" name="pronunciation" maxlength="200" dir="auto" autocomplete="off"></div>
+    <div class="field"><label for="word-notes">{{ t('lang.notes') }}</label><textarea class="input" id="word-notes" name="notes" rows="2" maxlength="5000" dir="auto"></textarea></div>
+    <fieldset style="border:0;padding:0;margin:0">
+      <legend class="small muted">{{ t('lang.examples') }}</legend>
+      <div id="example-rows"></div>
+      <button type="button" class="btn ghost small" id="add-example">+ {{ t('lang.addExample') }}</button>
+    </fieldset>
+    <p class="form-error" role="alert"></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn ghost" data-close>{{ t('common.cancel') }}</button>
+      <button type="submit" class="btn">{{ t('common.save') }}</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}
+{% block page_scripts %}<script type="module" src="/static/js/languages.js?v={{ static_version() }}"></script>{% endblock %}

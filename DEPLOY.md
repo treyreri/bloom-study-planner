@@ -37,7 +37,7 @@ Files:
    `TIME_ZONE`, `COOKIE_SECURE=true`.
 4. Start: `docker compose -f docker-compose.prod.yml up -d --build`. Caddy gets the certificate on the
    first request and renews it by itself.
-5. Reference data (flowers, seasons, quotes, worlds) and the demo user:
+5. Reference data (flowers, seasons, quotes, Writing prompts) and the demo user:
    `docker compose -f docker-compose.prod.yml exec web python -m scripts.seed_demo`
 6. Admin: `docker compose -f docker-compose.prod.yml exec web python -m scripts.create_admin --username admin --email you@example.com`
 

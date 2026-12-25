@@ -19,3 +19,4 @@ tests
 Dockerfile
 docker-compose*.yml
 Caddyfile
+backups

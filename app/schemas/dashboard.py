@@ -8,7 +8,6 @@ from app.schemas.garden import MonthGarden
 from app.schemas.journal import JournalRead
 from app.schemas.planner import TaskRead
 from app.schemas.study import DeadlineUpcoming
-from app.schemas.valley import StreakInfo
 
 
 class QuoteOut(BaseModel):
@@ -46,4 +45,3 @@ class Dashboard(BaseModel):
     focus_minutes_week: int
     on_this_day: list[JournalRead] = []
     reset_needed: bool = False
-    streak: StreakInfo | None = None

@@ -102,7 +102,7 @@ def server_message(text: str) -> str:
 
 
 def ref_text(text: str) -> str:
-    """Reference data (flower, decor, world, achievement, territory and object texts) and the
+    """Reference data (flower, season and quote texts) and the
     messages built from it are stored in Russian; in English the exact text is looked up in
     `refText`, texts with numbers or names in `refPatterns` (pattern, "$1 …" replacement; every
     captured group is itself looked up in `refText`)."""

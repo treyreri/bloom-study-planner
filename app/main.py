@@ -64,7 +64,11 @@ async def not_found_page(request: Request, exc: StarletteHTTPException):
 @app.exception_handler(RequestValidationError)
 async def validation_error(request: Request, exc: RequestValidationError):
     """Our own validation texts are Russian; in English they are translated like other errors."""
+    private = request.url.path.startswith("/api/v1/letters")
     for error in exc.errors():
+        if private:  # never echo letter text back, even the text that was just sent
+            error.pop("input", None)
+            error.pop("ctx", None)
         msg = str(error.get("msg", ""))
         if msg.startswith("Value error, "):
             error["msg"] = "Value error, " + server_message(msg.removeprefix("Value error, "))

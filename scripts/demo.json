@@ -522,6 +522,52 @@
             ]
           }
         ]
+      },
+      {
+        "title": "Арабский до C1 за два года",
+        "description": "Этапы по уровням, каждый отмечается вручную.",
+        "long_term": true,
+        "start_days_ago": 120,
+        "due_days": 610,
+        "milestones": [
+          {
+            "title": "A1",
+            "status": "done",
+            "tasks": []
+          },
+          {
+            "title": "A2",
+            "status": "in_progress",
+            "tasks": []
+          },
+          {
+            "title": "B1",
+            "status": "todo",
+            "tasks": []
+          },
+          {
+            "title": "B2",
+            "status": "todo",
+            "tasks": []
+          },
+          {
+            "title": "C1",
+            "status": "todo",
+            "tasks": []
+          }
+        ]
+      },
+      {
+        "title": "Прочитать 24 книги за год",
+        "description": "Измеримая цель: прогресс по числу книг.",
+        "long_term": true,
+        "start_days_ago": 60,
+        "due_days": 300,
+        "initial": 0,
+        "current": 9,
+        "target": 24,
+        "unit": "книг",
+        "milestones": []
       }
     ],
     "routines": [
@@ -576,563 +622,394 @@
         55
       ]
     ],
-    "placed_decor": [
-      [
-        "gummy-bear",
-        "my-garden",
-        22,
-        70
+    "subject_items": {
+      "SQL": [
+        "Ноутбук",
+        "Тетрадь в клетку"
       ],
-      [
-        "gamepad",
-        "my-garden",
-        74,
-        76
+      "Python": [
+        " ноутбук ",
+        "Зарядка"
       ],
-      [
-        "pearl-shell",
-        "pearl-lagoon",
-        48,
-        66
+      "Английский": [
+        "Словарь"
       ]
+    },
+    "applications": [
+      {
+        "university": "Университет А",
+        "program": "Computer Science",
+        "round": "Early Action",
+        "due_days": 21,
+        "time": "23:59",
+        "timezone": "America/New_York",
+        "portal_url": "https://example.com/apply",
+        "documents": [
+          [
+            "Выписка оценок",
+            true
+          ],
+          [
+            "Сертификат языка",
+            true
+          ],
+          [
+            "Эссе",
+            false
+          ],
+          [
+            "Рекомендация",
+            false
+          ]
+        ]
+      },
+      {
+        "university": "Университет А",
+        "program": "Data Science",
+        "round": "Regular",
+        "due_days": 45,
+        "time": null,
+        "timezone": "America/New_York",
+        "portal_url": "",
+        "documents": [
+          [
+            "Выписка оценок",
+            false
+          ],
+          [
+            "Сертификат языка",
+            false
+          ],
+          [
+            "Эссе",
+            false
+          ]
+        ]
+      }
     ],
-    "activity_streak_days": 47
+    "tracks": [
+      {
+        "title": "Backend",
+        "topics": [
+          {
+            "title": "Python",
+            "terms": [
+              {
+                "title": "Генератор",
+                "definition": "Функция с yield: отдаёт значения по одному и не держит весь список в памяти.",
+                "usage": "Когда данных много или они приходят постепенно: строки большого файла, страницы API.",
+                "code": "def read_lines(path):\n    with open(path) as f:\n        for line in f:\n            yield line.rstrip()",
+                "contrast": "Список: создаётся сразу целиком.",
+                "url": "https://docs.python.org/3/glossary.html#term-generator"
+              },
+              {
+                "title": "Декоратор",
+                "definition": "Функция, которая принимает другую функцию и возвращает её обёрнутую версию.",
+                "usage": "Повторяющаяся логика вокруг вызова: логирование, кеш, проверка прав.",
+                "code": "def logged(func):\n    def wrapper(*args, **kwargs):\n        print('call', func.__name__)\n        return func(*args, **kwargs)\n    return wrapper",
+                "contrast": "",
+                "url": ""
+              },
+              {
+                "title": "Контекстный менеджер",
+                "definition": "Объект для with: открывает ресурс в начале блока и закрывает его в конце, даже при ошибке.",
+                "usage": "Файлы, соединения с БД, блокировки.",
+                "code": "with open('notes.txt') as f:\n    text = f.read()",
+                "contrast": "try/finally: делает то же, но длиннее.",
+                "url": ""
+              }
+            ]
+          },
+          {
+            "title": "Django",
+            "terms": [
+              {
+                "title": "Middleware",
+                "definition": "Слой, через который проходит каждый запрос и ответ.\nМожет изменить их или остановить запрос.",
+                "usage": "Общие для всех страниц вещи: сессии, CSRF, язык интерфейса.",
+                "code": "class TimingMiddleware:\n    def __init__(self, get_response):\n        self.get_response = get_response\n\n    def __call__(self, request):\n        response = self.get_response(request)\n        return response",
+                "contrast": "Сигналы: реагируют на события моделей, а не на запросы.",
+                "url": "https://docs.djangoproject.com/en/stable/topics/http/middleware/"
+              },
+              {
+                "title": "QuerySet",
+                "definition": "Ленивый запрос к базе: выполняется только тогда, когда нужны данные.",
+                "usage": "Фильтры можно собирать по шагам, а запрос уйдёт один раз.",
+                "code": "Task.objects.filter(done=False).order_by('due_date')",
+                "contrast": "Список объектов: уже загружен из базы.",
+                "url": ""
+              },
+              {
+                "title": "Миграция",
+                "definition": "Файл с изменением схемы базы данных, который можно применить и откатить.",
+                "usage": "После изменения моделей: makemigrations, затем migrate.",
+                "code": "",
+                "contrast": "",
+                "url": ""
+              },
+              {
+                "title": "select_related",
+                "definition": "Подгружает связанный объект (ForeignKey) тем же запросом через JOIN.",
+                "usage": "Когда в цикле обращаются к task.subject и появляется N+1 запрос.",
+                "code": "Task.objects.select_related('subject')",
+                "contrast": "prefetch_related: отдельный запрос, для связей «многие».",
+                "url": ""
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "languages": [
+      {
+        "name": "Корейский",
+        "locale": "ko",
+        "direction": "ltr",
+        "words": [
+          {
+            "expression": "공부하다",
+            "translation": "учиться, заниматься",
+            "pronunciation": "gongbuhada",
+            "notes": "",
+            "examples": [
+              [
+                "도서관에서 공부해요.",
+                "Я занимаюсь в библиотеке."
+              ],
+              [
+                "같이 공부할까요?",
+                "Позанимаемся вместе?"
+              ]
+            ]
+          },
+          {
+            "expression": "시험",
+            "translation": "экзамен",
+            "pronunciation": "siheom",
+            "notes": "시험을 보다 — сдавать экзамен",
+            "examples": [
+              [
+                "내일 시험이 있어요.",
+                "Завтра у меня экзамен."
+              ]
+            ]
+          },
+          {
+            "expression": "숙제",
+            "translation": "домашнее задание",
+            "pronunciation": "sukje",
+            "notes": "",
+            "examples": []
+          },
+          {
+            "expression": "배",
+            "translation": "груша",
+            "pronunciation": "bae",
+            "notes": "",
+            "examples": [
+              [
+                "배가 달아요.",
+                "Груша сладкая."
+              ]
+            ]
+          },
+          {
+            "expression": "배",
+            "translation": "живот",
+            "pronunciation": "bae",
+            "notes": "То же слово, другое значение.",
+            "examples": [
+              [
+                "배가 고파요.",
+                "Я голоден."
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Французский",
+        "locale": "fr",
+        "direction": "ltr",
+        "words": [
+          {
+            "expression": "la bibliothèque",
+            "translation": "библиотека",
+            "pronunciation": "",
+            "notes": "",
+            "examples": [
+              [
+                "Je vais à la bibliothèque.",
+                "Я иду в библиотеку."
+              ]
+            ]
+          },
+          {
+            "expression": "réussir un examen",
+            "translation": "сдать экзамен",
+            "pronunciation": "",
+            "notes": "passer un examen — просто сдавать",
+            "examples": [
+              [
+                "J'ai réussi mon examen !",
+                "Я сдала экзамен!"
+              ]
+            ]
+          },
+          {
+            "expression": "le devoir",
+            "translation": "задание; долг",
+            "pronunciation": "",
+            "notes": "",
+            "examples": []
+          }
+        ]
+      }
+    ],
+    "letters": [
+      {
+        "envelope_title": "Первое лето после школы",
+        "body": "Привет! Если ты это читаешь, школа позади. Помнишь, как страшно было перед экзаменами? Надеюсь, этим летом ты много спишь, читаешь и не планируешь каждый час.",
+        "open_date": "2027-06-17",
+        "timezone": "Asia/Dushanbe",
+        "sealed_days_ago": 2
+      },
+      {
+        "envelope_title": "Перед первым экзаменом",
+        "body": "Ты справилась. Даже если оценка не та, которую хотелось, ты готовилась честно. Выпей чаю и позвони бабушке.",
+        "open_days_ago": 3,
+        "timezone": "Asia/Dushanbe",
+        "sealed_days_ago": 40
+      }
+    ],
+    "writing": [
+      {
+        "language": "Корейский",
+        "title": "나의 꿈",
+        "prompt": null,
+        "body": "나는 큰 창문이 있는 작은 집에서 살고 싶다.\n언젠가 그곳에서 책을 쓸 것이다.",
+        "status": "draft"
+      },
+      {
+        "language": "Французский",
+        "title": "La lettre de mes huit ans",
+        "prompt": "Tu reçois un message vocal de toi à huit ans. Quelle question as-tu peur d’entendre ?",
+        "body": "J’ai peur d’entendre : « Tu dessines encore ? » Parce que je ne dessine plus. Mais peut-être que je vais recommencer cet été.",
+        "status": "done"
+      }
+    ]
   },
-  "decors": [
-    {
-      "code": "water-lily",
-      "title": "Розовая кувшинка",
-      "kind": "regular"
-    },
-    {
-      "code": "pearl-shell",
-      "title": "Ракушка с жемчужиной",
-      "kind": "memory"
-    },
-    {
-      "code": "moon-star",
-      "title": "Полумесяц со звёздочкой",
-      "kind": "regular"
-    },
-    {
-      "code": "gummy-bear",
-      "title": "Мармеладный мишка",
-      "kind": "regular"
-    },
-    {
-      "code": "penguin",
-      "title": "Пингвинчик",
-      "kind": "regular"
-    },
-    {
-      "code": "gamepad",
-      "title": "Геймпад",
-      "kind": "regular"
-    },
-    {
-      "code": "dolphin",
-      "title": "Дельфинчик",
-      "kind": "regular"
-    },
-    {
-      "code": "opal-shell",
-      "title": "Опаловая ракушка",
-      "kind": "memory"
-    },
-    {
-      "code": "star-jar",
-      "title": "Звёздная баночка",
-      "kind": "regular"
-    },
-    {
-      "code": "crystal-heart",
-      "title": "Кристальное сердце",
-      "kind": "regular"
-    },
-    {
-      "code": "photo-frame",
-      "title": "Фоторамка",
-      "kind": "memory"
-    },
-    {
-      "code": "memory-tree",
-      "title": "Дерево воспоминаний",
-      "kind": "memory"
-    }
-  ],
-  "worlds": [
-    {
-      "theme": "my-garden",
-      "title": "Мой сад",
-      "description": "Тёплый розовый сад: здесь растут букеты месяцев.",
-      "order": 0,
-      "season": null,
-      "rule": {},
-      "flowers": [
-        "sakura",
-        "blossom",
-        "lily-pink",
-        "orchid",
-        "hydrangea",
-        "cosmos",
-        "eustoma",
-        "gerbera"
+  "prompts": {
+    "en": {
+      "choice": [
+        "You get an acceptance letter from the university of your dreams. In the envelope, there’s a note in your own handwriting that says “Don’t go.” What do you do next?",
+        "You can keep only one thing from your childhood room: the diary you never showed anyone or the trophy everyone remembers. Which goes in the box, and who do you tell?",
+        "Your best friend and your dream internship need you in two different cities on the same weekend. You can only buy one train ticket tonight. Where does it take you?",
+        "A teacher offers to quietly raise your grade because of a mistake in the exam that was not your fault. Accepting means another student keeps a lower score. What do you say?",
+        "You find out that the scholarship you won was meant for someone else, and nobody has noticed yet. You have until Friday. What do you do?"
+      ],
+      "alt_life": [
+        "You wake up in the life you would have had if your family had moved to another country when you were five. What is the first thing in your room that tells you so?",
+        "In a parallel world you chose music instead of science. That version of you sends you a postcard with one piece of advice. What does it say?",
+        "For one day you live the life of the person who sat next to you on your first day of school. What surprises you most by lunchtime?",
+        "Imagine you had grown up in a house with no books at all until the age of fifteen. Which book would you open first, and why that one?",
+        "You get to replay one ordinary Tuesday from three years ago, but you must change exactly one decision. Which one, and what is different by evening?"
+      ],
+      "letter": [
+        "Write a letter to the person who will live in your room after you leave. What should they know about the squeaky floorboard?",
+        "Write to your phone, which has seen every message you deleted before sending. What do you want it to forget?",
+        "Write a thank-you letter to a stranger whose small act changed your week, even though they will never read it.",
+        "Your future child finds this letter in a drawer thirty years from now. What would you like them to understand about you at eighteen?",
+        "Write an apology to a hobby you abandoned. Promise it something you can actually keep."
+      ],
+      "mystery": [
+        "A stranger returns a notebook you lost ten years from now. What’s on the last page?",
+        "Every morning a new book appears on your desk, open at page 47. Today’s book is in a language you don’t speak. What happens next?",
+        "The library’s lost-and-found box holds a scarf with your name embroidered on it, but you have never owned a scarf. Who left it?",
+        "Your old class photo now shows one extra student in the back row, smiling straight at the camera. Nobody else can see them. What do you do?",
+        "A map you bought at a flea market has a red cross on your own street. You dig and find a key. What does it open?"
+      ],
+      "debate": [
+        "Which of your ambitions would survive if nobody ever found out you achieved it?",
+        "Should students be allowed to delete one grade from their record forever if they explain why in public? Argue first for the side you disagree with.",
+        "Is it kinder to tell a friend their essay is weak the night before the deadline, or to say nothing? Defend one answer with a real example.",
+        "Some people say a gap year is wasted time. You have three sentences to convince a strict grandparent otherwise. What do you say?",
+        "If a machine could guarantee you the “right” university, would you let it choose? What would you lose?"
       ]
     },
-    {
-      "theme": "sakura-alley",
-      "title": "Сакуровая аллея",
-      "description": "Весна и падающие лепестки.",
-      "order": 1,
-      "season": "spring",
-      "rule": {
-        "metric": "bouquets",
-        "count": 2
-      },
-      "flowers": [
-        "sakura",
-        "blossom",
-        "cosmos"
+    "fr": {
+      "choice": [
+        "On te propose une bourse pour étudier à l’étranger, mais ton petit frère te supplie de rester. Tu as jusqu’à dimanche pour répondre. Que décides-tu ?",
+        "Tu trouves un billet de cinquante euros dans un livre emprunté à la bibliothèque, avec un prénom écrit au crayon. Que fais-tu ?",
+        "Ton meilleur ami te confie un secret qui pourrait aider une autre amie en difficulté. Le gardes-tu ou le révèles-tu, et comment ?",
+        "Tu peux revivre une seule journée de ta vie, mais tu oublieras tout de celle d’aujourd’hui. Laquelle choisis-tu ?",
+        "On t’offre le rôle principal dans la pièce du lycée, mais ta meilleure amie l’espérait depuis deux ans. Acceptes-tu ?"
+      ],
+      "alt_life": [
+        "Tu peux passer une soirée dans la vie que tu aurais eue si tu avais dit non. À quoi as-tu dit oui ?",
+        "Dans un monde parallèle, tu as grandi dans un petit village de montagne sans internet. Que fais-tu un samedi soir ?",
+        "Tu te réveilles avec dix ans de plus, dans un métier que tu n’as jamais imaginé. Quel objet sur ton bureau te donne un indice ?",
+        "Si tu avais grandi avec une grand-mère qui ne parlait que le français, quelle phrase t’aurait-elle répétée chaque matin ?",
+        "Ta vie devient un film, mais le réalisateur change la fin du premier chapitre. Que se passe-t-il autrement ?"
+      ],
+      "letter": [
+        "Tu reçois un message vocal de toi à huit ans. Quelle question as-tu peur d’entendre ?",
+        "Écris une lettre à la personne qui ouvrira ton casier l’année prochaine. Que doit-elle savoir sur la serrure ?",
+        "Écris à ton professeur préféré pour lui raconter une chose qu’il a changée chez toi sans le savoir.",
+        "Écris une lettre d’excuses à la plante que tu as oublié d’arroser tout l’été.",
+        "Dans vingt ans, ton enfant trouve cette lettre dans un vieux carnet. Qu’aimerais-tu qu’il comprenne de toi aujourd’hui ?"
+      ],
+      "mystery": [
+        "Ton futur appartement garde un souvenir de chaque personne qui y a vécu. Lequel aimerais-tu y laisser ?",
+        "Chaque nuit à 3 h 17, ton réveil affiche un mot au lieu de l’heure. Ce soir, c’est ton prénom. Que fais-tu ?",
+        "Un inconnu te rend un parapluie que tu n’as jamais perdu. À l’intérieur, il y a un plan de ton lycée. Qui l’a dessiné ?",
+        "Dans une vieille boîte chez tes parents, tu trouves une photo de toi dans une ville que tu n’as jamais visitée. Que s’est-il passé ?",
+        "Chaque matin, la boulangère glisse un petit papier plié dans ton croissant. Aujourd’hui, il dit : « Pas demain. » Que fais-tu ?"
+      ],
+      "debate": [
+        "Faut-il interdire les téléphones pendant toute la journée au lycée ? Défends d’abord l’avis contraire au tien.",
+        "Un mensonge peut-il être plus gentil que la vérité ? Raconte un exemple précis.",
+        "Une année de césure avant l’université : perte de temps ou meilleure décision de ta vie ? Convaincs un parent sceptique en trois phrases.",
+        "Si une application pouvait choisir ton futur métier sans se tromper, l’utiliserais-tu ? Qu’est-ce que tu perdrais ?",
+        "Vaut-il mieux être le meilleur d’une petite équipe ou le moins bon d’une grande ? Prends position."
       ]
     },
-    {
-      "theme": "pearl-lagoon",
-      "title": "Жемчужная лагуна",
-      "description": "Пруд в пастельных розово-мятных тонах.",
-      "order": 2,
-      "season": "summer",
-      "rule": {
-        "metric": "achievements",
-        "count": 5
-      },
-      "flowers": [
-        "lily-pink"
-      ]
-    },
-    {
-      "theme": "moon-garden",
-      "title": "Лунный сад",
-      "description": "Вечер и мягкий лавандовый свет.",
-      "order": 3,
-      "season": "winter",
-      "rule": {
-        "metric": "milestones_done",
-        "count": 3
-      },
-      "flowers": [
-        "orchid",
-        "hydrangea",
-        "eustoma",
-        "gerbera"
+    "ko": {
+      "choice": [
+        "내 인생에서 단 하루를 영화로 만든다면 어떤 날을 고르고 싶을까? 마지막 장면은 어떤 모습일까?",
+        "꿈의 대학 합격 소식과 가장 친한 친구의 불합격 소식을 같은 날 들었다. 오늘 밤 친구에게 어떤 말을 할까?",
+        "시험 전날 밤, 친구가 답이 적힌 사진을 보내왔다. 열어 볼까, 지워 버릴까? 그 이유는 무엇일까?",
+        "해외 교환학생 기회가 생겼지만 할머니가 많이 편찮으시다. 일주일 안에 답해야 한다면 어떻게 할까?",
+        "이사할 때 내 방에서 단 하나만 가져갈 수 있다면 무엇을 고를까? 두고 가서 가장 아쉬운 것은 무엇일까?"
+      ],
+      "alt_life": [
+        "하루 동안 아무도 나를 기억하지 못한다면, 누구를 가장 먼저 찾아갈까? 왜 그 사람일까?",
+        "다른 세계의 나는 바닷가 작은 마을에서 빵집을 하고 있다. 그 사람의 하루는 어떻게 시작될까?",
+        "초등학교 때 다른 반에 배정되었다면 지금의 친구들을 만날 수 있었을까? 무엇이 달라졌을까?",
+        "열 살 때 피아노 대신 축구를 시작했다면, 오늘 저녁 나는 어디에 있을까?",
+        "내가 다른 나라에서 태어났다면, 지금 내 책상 위에는 어떤 물건이 놓여 있을까?"
+      ],
+      "letter": [
+        "10년 후의 내가 오늘 밤 딱 한 통의 문자를 보낸다면, 어떤 말이 가장 듣고 싶을까?",
+        "내년에 교실에서 내 자리에 앉을 학생에게 편지를 써 보자. 창가 자리의 비밀은 무엇일까?",
+        "한 번도 고맙다고 말하지 못한 사람에게 편지를 쓴다면 첫 문장은 무엇일까?",
+        "고등학교 첫날의 나에게 편지를 쓴다면, 절대 하지 말라고 말하고 싶은 한 가지는 무엇일까?",
+        "오래 쓰던 휴대폰에게 작별 편지를 써 보자. 그 안에 꼭 남겨 두고 싶은 사진 한 장은 무엇일까?"
+      ],
+      "mystery": [
+        "매일 아침 내 책상 위에 같은 사람이 쓴 쪽지가 놓여 있다. 오늘 쪽지에는 내일 날짜만 적혀 있다. 무슨 일이 일어날까?",
+        "도서관에서 빌린 책 마지막 장에 내 이름과 10년 뒤의 날짜가 적혀 있다. 누가 썼을까?",
+        "오래된 졸업 사진 속에 아무도 모르는 학생이 한 명 더 웃고 있다. 그 학생은 누구일까?",
+        "길에서 주운 열쇠에 우리 집 주소가 적혀 있지만, 집 안 어느 문에도 맞지 않는다. 이 열쇠는 무엇을 열까?",
+        "엘리베이터에 없던 13층 버튼이 갑자기 생겼다. 문이 열리자 무엇이 보일까?"
+      ],
+      "debate": [
+        "시험 성적보다 노력을 평가하는 학교가 더 공정할까? 내 생각과 반대되는 입장부터 써 보자.",
+        "친한 친구의 서툰 에세이에 솔직하게 말해 주는 것이 진짜 우정일까? 구체적인 예를 들어 보자.",
+        "대학에 가기 전에 1년을 쉬는 것은 시간 낭비일까, 최고의 선택일까? 걱정하는 부모님을 세 문장으로 설득해 보자.",
+        "인공지능이 나에게 가장 맞는 직업을 정확히 골라 준다면 따를까? 그때 잃게 되는 것은 무엇일까?",
+        "작은 팀의 최고가 되는 것과 큰 팀의 막내가 되는 것 중 무엇이 더 나을까? 한쪽 편을 들어 보자."
       ]
     }
-  ],
-  "collections": [
-    {
-      "season": "spring",
-      "title": "Сакуровая весна",
-      "decors": [
-        "penguin",
-        "gamepad"
-      ]
-    },
-    {
-      "season": "summer",
-      "title": "Жемчужное лето",
-      "decors": [
-        "water-lily",
-        "pearl-shell",
-        "dolphin",
-        "opal-shell"
-      ]
-    },
-    {
-      "season": "autumn",
-      "title": "Сладости",
-      "decors": [
-        "gummy-bear",
-        "star-jar"
-      ]
-    },
-    {
-      "season": "winter",
-      "title": "Зимняя ночь",
-      "decors": [
-        "moon-star",
-        "crystal-heart"
-      ]
-    }
-  ],
-  "achievements": [
-    {
-      "code": "first-bouquet",
-      "title": "Первый букет",
-      "description": "Первый месяц добрался до коллекции «Мой сад».",
-      "icon": "/static/img/pixel-icons/bouquet.svg",
-      "category": "garden",
-      "rule": {
-        "metric": "bouquets",
-        "count": 1
-      }
-    },
-    {
-      "code": "full-bouquet",
-      "title": "Пышный букет",
-      "description": "Месяц завершён на стадии «букет».",
-      "icon": "/static/img/pixel-icons/bloom.svg",
-      "category": "garden",
-      "rule": {
-        "metric": "full_bouquets",
-        "count": 1
-      }
-    },
-    {
-      "code": "first-milestone",
-      "title": "Первый этап",
-      "description": "Пройден первый этап цели.",
-      "icon": "/static/img/pixel-icons/flag.svg",
-      "category": "goal",
-      "rule": {
-        "metric": "milestones_done",
-        "count": 1
-      }
-    },
-    {
-      "code": "first-goal",
-      "title": "Первая цель достигнута",
-      "description": "Большая цель — позади.",
-      "icon": "/static/img/pixel/water-lily.svg",
-      "category": "goal",
-      "rule": {
-        "metric": "goals_done",
-        "count": 1
-      },
-      "reward": "water-lily"
-    },
-    {
-      "code": "first-photo",
-      "title": "Первое фото в дневнике",
-      "description": "Запись в Memory Garden с фотографией.",
-      "icon": "/static/img/pixel/photo-frame.svg",
-      "category": "memory",
-      "rule": {
-        "metric": "journal_photo_entries",
-        "count": 1
-      },
-      "reward": "photo-frame"
-    },
-    {
-      "code": "journal-10",
-      "title": "10 записей в дневнике",
-      "description": "Десять воспоминаний в Memory Garden.",
-      "icon": "/static/img/pixel/pearl-shell.svg",
-      "category": "memory",
-      "rule": {
-        "metric": "journal_entries",
-        "count": 10
-      },
-      "reward": "pearl-shell"
-    },
-    {
-      "code": "journal-20",
-      "title": "20 записей в дневнике",
-      "description": "Двадцать воспоминаний в Memory Garden.",
-      "icon": "/static/img/pixel/opal-shell.svg",
-      "category": "memory",
-      "rule": {
-        "metric": "journal_entries",
-        "count": 20
-      },
-      "reward": "opal-shell"
-    },
-    {
-      "code": "journal-30",
-      "title": "30 записей в дневнике",
-      "description": "Тридцать воспоминаний в Memory Garden.",
-      "icon": "/static/img/pixel/memory-tree.svg",
-      "category": "memory",
-      "rule": {
-        "metric": "journal_entries",
-        "count": 30
-      },
-      "reward": "memory-tree"
-    },
-    {
-      "code": "evening-7",
-      "title": "7 вечерних рутин",
-      "description": "Семь вечеров с вечерней рутиной.",
-      "icon": "/static/img/pixel/moon-star.svg",
-      "category": "collection",
-      "rule": {
-        "metric": "evening_routines",
-        "count": 7
-      },
-      "reward": "moon-star"
-    },
-    {
-      "code": "habit-7",
-      "title": "Неделя привычки",
-      "description": "Привычка 7 дней подряд.",
-      "icon": "/static/img/pixel/gummy-bear.svg",
-      "category": "collection",
-      "rule": {
-        "metric": "habit_streak",
-        "count": 7
-      },
-      "reward": "gummy-bear"
-    },
-    {
-      "code": "pomodoro-10",
-      "title": "10 сессий таймера",
-      "description": "Десять сессий учебного таймера.",
-      "icon": "/static/img/pixel/gamepad.svg",
-      "category": "collection",
-      "rule": {
-        "metric": "pomodoro_sessions",
-        "count": 10
-      },
-      "reward": "gamepad"
-    },
-    {
-      "code": "wishes-5",
-      "title": "5 желаний в Wishlist",
-      "description": "Пять желаний и идей в списке.",
-      "icon": "/static/img/pixel/dolphin.svg",
-      "category": "collection",
-      "rule": {
-        "metric": "wishes",
-        "count": 5
-      },
-      "reward": "dolphin"
-    },
-    {
-      "code": "comeback",
-      "title": "Возвращение",
-      "description": "Возвращение после перерыва — тоже шаг.",
-      "icon": "/static/img/pixel/penguin.svg",
-      "category": "comeback",
-      "rule": {
-        "event": "comeback"
-      },
-      "reward": "penguin"
-    },
-    {
-      "code": "winter-bouquet",
-      "title": "Зимний букет",
-      "description": "Букет месяца, собранный зимой.",
-      "icon": "/static/img/pixel-icons/stars.svg",
-      "category": "season",
-      "rule": {
-        "metric": "bouquets",
-        "count": 1
-      },
-      "season": "winter"
-    },
-    {
-      "code": "first-secret",
-      "title": "Первый секрет",
-      "description": "Найден первый секрет Starlight Valley.",
-      "icon": "/static/img/pixel/star-jar.svg",
-      "category": "collection",
-      "rule": {
-        "metric": "secrets_found",
-        "count": 1
-      },
-      "reward": "star-jar"
-    },
-    {
-      "code": "streak-30",
-      "title": "30 дней подряд",
-      "description": "Тридцать дней активности подряд — Starlight Valley открыта.",
-      "icon": "/static/img/valley/objects/star-firefly.svg",
-      "category": "goal",
-      "rule": {
-        "metric": "activity_streak",
-        "count": 30
-      }
-    },
-    {
-      "code": "streak-90",
-      "title": "90 дней подряд",
-      "description": "Девяносто дней активности подряд.",
-      "icon": "/static/img/valley/objects/glow-flower.svg",
-      "category": "goal",
-      "rule": {
-        "metric": "activity_streak",
-        "count": 90
-      }
-    }
-  ],
-  "game_worlds": [
-    {
-      "code": "starlight-valley",
-      "title": "Starlight Valley",
-      "order": 1,
-      "description": "Небесная долина с парящими островами, звёздными садами и светящимися растениями. Новые территории открываются за дни активности подряд.",
-      "background": "/static/img/valley/first-arrival/background.svg",
-      "territories": [
-        {
-          "code": "first-arrival",
-          "title": "The First Arrival",
-          "days": 30,
-          "map": [
-            16,
-            62
-          ],
-          "description": "Парящий остров с тропинкой, первые светящиеся цветы и водопад с края.",
-          "objects": [
-            {
-              "code": "penguin",
-              "kind": "creature",
-              "title": "Пингвинчик",
-              "description": "Добро пожаловать в Starlight Valley! Здесь всё открытое остаётся навсегда.",
-              "x": 30,
-              "y": 62,
-              "image": "/static/img/pixel/penguin.svg"
-            },
-            {
-              "code": "star-firefly",
-              "kind": "creature",
-              "title": "Звёздный светлячок",
-              "description": "Светлячок кружит над цветами и оставляет звёздный след.",
-              "x": 62,
-              "y": 34
-            },
-            {
-              "code": "glow-flower",
-              "kind": "decor_spot",
-              "title": "Поляна светящихся цветов",
-              "description": "Сюда можно поставить декорацию из инвентаря.",
-              "x": 48,
-              "y": 70
-            }
-          ]
-        },
-        {
-          "code": "whispering-garden",
-          "title": "Whispering Garden",
-          "days": 45,
-          "map": [
-            38,
-            34
-          ],
-          "description": "Звёздный сад: растения тихо мерцают и шепчут при наведении.",
-          "objects": [
-            {
-              "code": "glow-flower",
-              "kind": "interactive",
-              "title": "Шепчущий цветок",
-              "description": "Цветок засветился и тихо шепчет: «Всё получится шаг за шагом».",
-              "x": 28,
-              "y": 64
-            },
-            {
-              "code": "cloud-whale",
-              "kind": "creature",
-              "title": "Облачный кит",
-              "description": "Кит медленно проплывает над садом и выпускает облачко-фонтанчик.",
-              "x": 66,
-              "y": 26
-            },
-            {
-              "code": "secret-star",
-              "kind": "secret",
-              "title": "Упавшая звезда",
-              "description": "В траве светится маленькая звезда.",
-              "x": 78,
-              "y": 72,
-              "hidden": true
-            }
-          ]
-        },
-        {
-          "code": "moonlit-observatory",
-          "title": "Moonlit Observatory",
-          "days": 60,
-          "map": [
-            62,
-            58
-          ],
-          "description": "Башня с телескопом в лавандовом лунном свете.",
-          "objects": [
-            {
-              "code": "telescope",
-              "kind": "interactive",
-              "title": "Телескоп",
-              "description": "В телескопе видно созвездие в форме цветка.",
-              "x": 58,
-              "y": 46
-            },
-            {
-              "code": "moon-owl",
-              "kind": "creature",
-              "title": "Лунная сова",
-              "description": "Сова моргает: «Ночью звёзды видно лучше всего».",
-              "x": 30,
-              "y": 30
-            }
-          ]
-        },
-        {
-          "code": "starlight-bridge",
-          "title": "The Starlight Bridge",
-          "days": 75,
-          "map": [
-            80,
-            30
-          ],
-          "description": "Светящийся мост между островами, за ним — новая территория.",
-          "objects": [
-            {
-              "code": "lantern",
-              "kind": "interactive",
-              "title": "Фонарь",
-              "description": "Фонарь зажёгся, и мост засиял ярче.",
-              "x": 24,
-              "y": 52
-            },
-            {
-              "code": "star-bell",
-              "kind": "interactive",
-              "title": "Звёздный колокольчик",
-              "description": "Колокольчик тихо звенит, и над мостом вспыхивают искры.",
-              "x": 74,
-              "y": 40
-            }
-          ]
-        },
-        {
-          "code": "hidden-sanctuary",
-          "title": "Hidden Sanctuary",
-          "days": 90,
-          "map": [
-            88,
-            70
-          ],
-          "description": "Секретное святилище с кристаллами и мягким золотым светом.",
-          "objects": [
-            {
-              "code": "star-firefly",
-              "kind": "creature",
-              "title": "Звёздный светлячок",
-              "description": "Светлячки собираются у кристаллов и мерцают в такт.",
-              "x": 30,
-              "y": 36
-            },
-            {
-              "code": "secret-crystal",
-              "kind": "secret",
-              "title": "Кристальное сердце",
-              "description": "Среди кристаллов спрятано сердце из розовых камней.",
-              "x": 70,
-              "y": 66,
-              "hidden": true,
-              "image": "/static/img/pixel/crystal-heart.svg",
-              "reward": "crystal-heart"
-            }
-          ]
-        }
-      ]
-    }
-  ]
+  }
 }

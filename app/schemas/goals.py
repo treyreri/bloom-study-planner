@@ -14,6 +14,11 @@ class GoalCreate(BaseModel):
     due_date: dt.date | None = None
     status: GoalStatus = GoalStatus.active
     month_plan_id: int | None = None
+    long_term: bool = Field(default=False, description="Вкладка «Долгосрочные»")
+    initial: float | None = Field(default=None, description="Измеримая цель: исходное значение")
+    current: float | None = Field(default=None, description="Текущее (по умолчанию — исходное)")
+    target: float | None = Field(default=None, description="Целевое значение (не равно исходному)")
+    unit: str = Field(default="", max_length=30, examples=["кг"])
 
 
 class GoalUpdate(BaseModel):
@@ -23,6 +28,11 @@ class GoalUpdate(BaseModel):
     due_date: dt.date | None = None
     status: GoalStatus | None = None
     month_plan_id: int | None = None
+    long_term: bool | None = None
+    initial: float | None = None
+    current: float | None = None
+    target: float | None = None
+    unit: str | None = Field(default=None, max_length=30)
 
 
 class GoalRead(BaseModel):
@@ -36,7 +46,15 @@ class GoalRead(BaseModel):
     status: GoalStatus
     month_plan_id: int | None
     created_at: dt.datetime
-    progress: int = Field(0, description="Процент: среднее по прогрессу milestones")
+    long_term: bool = False
+    initial: float | None = None
+    current: float | None = None
+    target: float | None = None
+    unit: str = ""
+    measurable: bool = False
+    progress: int = Field(
+        0, description="Измеримая цель — по значениям, иначе доля завершённых этапов (0–100)"
+    )
     milestones_done: int = 0
     milestones_total: int = 0
 

@@ -12,7 +12,7 @@ from app.models.planner import Task
 from app.models.routines import Routine, RoutineRun, RoutineStep
 from app.models.user import User
 from app.schemas.routines import RoutineCreate, RoutineToTasks, RoutineUpdate, StepIn
-from app.services import events, habits, planner
+from app.services import habits, planner
 from app.services.common import check_related, patch_values
 
 
@@ -115,8 +115,6 @@ def check_step(db: Session, user: User, routine: Routine, step_id: int) -> dict:
     else:
         run.steps.remove(step)
     db.commit()
-    if checked:
-        events.emit(db, user, "routine")
     done = {s.id for s in run.steps}
     return {
         "routine_id": routine.id, "step_id": step.id, "date": today, "checked": checked,

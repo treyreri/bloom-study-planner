@@ -10,12 +10,16 @@ export function progressBar(percent, label) {
     el('span', { style: `width:${percent}%` }));
 }
 
+const num = (n) => Number(n).toLocaleString(document.documentElement.lang);
+export const valuesText = (g) => t('goals.valuesLine', { current: num(g.current), target: num(g.target), unit: g.unit || '' }).trim();
+
 function card(goal) {
   return el('a', { class: 'goal-card', href: `/goals/${goal.id}/` },
     el('div', { class: 'goal-card-head' }, el('h3', { text: goal.title }), el('strong', { text: `${goal.progress}%` })),
     progressBar(goal.progress, t('goals.progressOf', { title: goal.title })),
+    goal.long_term ? el('span', { class: 'badge', text: t('goals.longTermBadge') }) : null,
     el('div', { class: 'small muted', text: [
-      t('goals.milestones', { done: goal.milestones_done, total: goal.milestones_total }),
+      goal.measurable ? valuesText(goal) : t('goals.milestones', { done: goal.milestones_done, total: goal.milestones_total }),
       goal.due_date ? t('goals.dueOn', { date: formatDate(goal.due_date, { day: 'numeric', month: 'long', year: 'numeric' }) }) : null,
     ].filter(Boolean).join(' · ') }));
 }
@@ -23,9 +27,10 @@ function card(goal) {
 async function load() {
   const box = $('goal-list');
   try {
-    const goals = await api('goals/', { query: { status: goalStatus } });
-    box.replaceChildren(...(goals.length ? goals.map(card)
-      : [empty(t(goalStatus === 'active' ? 'goals.emptyActive' : 'goals.emptyDone'), 'goals')]));
+    const query = goalStatus === 'long' ? { long_term: true } : { status: goalStatus };
+    const goals = await api('goals/', { query });
+    const emptyKey = { active: 'goals.emptyActive', done: 'goals.emptyDone', long: 'goals.emptyLong' }[goalStatus];
+    box.replaceChildren(...(goals.length ? goals.map(card) : [empty(t(emptyKey), 'goals')]));
   } catch (error) { box.replaceChildren(failed(error)); }
 }
 
@@ -37,7 +42,11 @@ if ($('goal-form')) {
     busy(form, async () => {
       const v = formValues(form);
       if (!v.title) throw new Error(t('goals.titleRequired'));
-      const goal = await api('goals/', { method: 'POST', body: { title: v.title, description: v.description || '', start_date: v.start_date, due_date: v.due_date } });
+      const measurable = v.initial !== null || v.target !== null;
+      const goal = await api('goals/', { method: 'POST', body: {
+        title: v.title, description: v.description || '', start_date: v.start_date, due_date: v.due_date, long_term: Boolean(v.long_term),
+        ...(measurable ? { initial: v.initial === null ? null : Number(v.initial), target: v.target === null ? null : Number(v.target), unit: v.unit || '' } : {}),
+      } });
       location.href = `/goals/${goal.id}/`;
     });
   });

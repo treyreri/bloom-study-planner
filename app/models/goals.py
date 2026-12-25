@@ -3,7 +3,19 @@
 import datetime as dt
 import enum
 
-from sqlalchemy import Date, DateTime, Enum, ForeignKey, Integer, String, Text, func
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    Date,
+    DateTime,
+    Enum,
+    Float,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    func,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
@@ -22,6 +34,11 @@ class MilestoneStatus(enum.StrEnum):
 
 class Goal(Base):
     __tablename__ = "goals"
+    __table_args__ = (
+        # a measurable goal needs a start and a target that differ (no zero denominator)
+        CheckConstraint("initial IS NULL OR target IS NULL OR initial <> target",
+                        name="initial_differs_from_target"),
+    )  # fmt: skip
 
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
@@ -40,6 +57,17 @@ class Goal(Base):
     created_at: Mapped[dt.datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+    # v5.0: «Долгосрочные» tab, independent of months; may span several years
+    long_term: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    # v5.0: measurable goal — progress from the values instead of milestones
+    initial: Mapped[float | None] = mapped_column(Float)
+    current: Mapped[float | None] = mapped_column(Float)
+    target: Mapped[float | None] = mapped_column(Float)
+    unit: Mapped[str] = mapped_column(String(30), default="", server_default="")
+
+    @property
+    def is_measurable(self) -> bool:
+        return self.initial is not None and self.target is not None
 
     milestones: Mapped[list["Milestone"]] = relationship(
         back_populates="goal",

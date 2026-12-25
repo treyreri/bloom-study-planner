@@ -31,12 +31,6 @@ class ReviewMemory(BaseModel):
     date: dt.date
 
 
-class ReviewAchievement(BaseModel):
-    code: str
-    title: str
-    earned_at: dt.datetime
-
-
 class WeeklyReview(BaseModel):
     week_start: dt.date
     week_end: dt.date
@@ -45,7 +39,6 @@ class WeeklyReview(BaseModel):
     habits: list[ReviewHabit]
     goals: list[ReviewGoal]
     memories: list[ReviewMemory]
-    achievements: list[ReviewAchievement] = Field(default_factory=list)
     pomodoro_minutes: int
     focus_minutes: int
     reflection: ReflectionRead | None

@@ -12,7 +12,6 @@ from app.models.planner import Task
 from app.models.study import Subject
 from app.models.user import User
 from app.schemas.focus import FocusSessionCreate, PomodoroCreate
-from app.services import events
 from app.services.common import check_related
 
 RECENT_LIMIT = 50
@@ -40,7 +39,6 @@ def create_session(db: Session, user: User, data: PomodoroCreate) -> PomodoroSes
     db.add(session)
     db.commit()
     db.refresh(session)
-    events.emit(db, user, "pomodoro")
     return session
 
 
@@ -107,5 +105,4 @@ def finish_focus(db: Session, user: User, session: FocusSession) -> FocusSession
     session.status = FocusStatus.finished
     db.commit()
     db.refresh(session)
-    events.emit(db, user, "focus")
     return session

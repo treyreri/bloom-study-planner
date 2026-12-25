@@ -26,8 +26,9 @@ def list_goals(
     user: CurrentUser,
     db: DbSession,
     status_: Annotated[GoalStatus | None, Query(alias="status")] = None,
+    long_term: Annotated[bool | None, Query(description="true — вкладка «Долгосрочные»")] = None,
 ):
-    return goals.list_goals(db, user, status_)
+    return goals.list_goals(db, user, status_, long_term)
 
 
 @router.post("/", response_model=GoalRead, status_code=status.HTTP_201_CREATED,

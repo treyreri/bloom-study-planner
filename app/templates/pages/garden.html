@@ -1,59 +1,16 @@
 {% extends "app.html" %}
-{% from "macros/pixel.html" import icon, pixel %}
+{% from "macros/pixel.html" import icon %}
 {% block title %}{{ t('garden.title') }}{% endblock %}
 {% block content %}
 <div class="page-head">
-  <div>
-    <h1>{{ t('garden.heading') }} {{ icon("bloom") }}</h1>
-    <p class="small" id="season-line"></p>
-  </div>
-  <div class="routine-actions">
-    <a class="btn ghost small" href="/garden/inventory/">{{ icon("archive") }} {{ t('garden.inventory') }}</a>
-    <a class="btn ghost small" href="/achievements/">{{ icon("stars") }} {{ t('garden.achievements') }}</a>
-    <a class="btn ghost small" href="/valley/"><img class="pixel" src="/static/img/pixel/valley.svg" alt="" width="24" height="24"> Starlight Valley</a>
-  </div>
+  <h1>{{ t('garden.heading') }} {{ icon("bloom") }}</h1>
 </div>
 
-<div class="chips" role="tablist" aria-label="{{ t('garden.sections') }}" style="margin-bottom:14px">
-  <button type="button" class="chip" role="tab" data-tab="bouquets" aria-selected="true">{{ icon("bouquet") }} {{ t('garden.tabBouquets') }}</button>
-  <button type="button" class="chip" role="tab" data-tab="worlds" aria-selected="false">{{ icon("garden") }} {{ t('garden.tabWorlds') }}</button>
-  <button type="button" class="chip" role="tab" data-tab="memory" aria-selected="false">{{ pixel("pearl-shell", 24) }} Memory Corner</button>
-  <button type="button" class="chip" role="tab" data-tab="progress" aria-selected="false">{{ icon("stars") }} Garden Progress</button>
-</div>
-
-<div class="tab-panel" data-panel="bouquets">
-  <section class="panel" aria-labelledby="garden-summary-title" style="margin-bottom:16px">
-    <h2 id="garden-summary-title" class="visually-hidden">{{ t('garden.summary') }}</h2>
-    <div class="grid-3" id="garden-summary" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div>
-  </section>
-  <div class="garden-grid" id="garden"></div>
-  <p class="small muted" id="garden-legend" style="margin-top:12px"></p>
-</div>
-
-<div class="tab-panel" data-panel="worlds" hidden>
-  <div class="chips world-tabs" id="world-tabs" role="group" aria-label="{{ t('garden.worldsLabel') }}"></div>
-  <div class="world-layout">
-    <section class="world-stage" aria-live="polite">
-      <div id="world-scene"></div>
-      <p class="small muted" id="world-help">{{ t('garden.dragHelp') }}</p>
-    </section>
-    <aside class="panel" aria-labelledby="world-inv-title">
-      <h2 id="world-inv-title">{{ t('garden.inInventory') }}</h2>
-      <ul class="list" id="world-inventory"></ul>
-    </aside>
-  </div>
-</div>
-
-<div class="tab-panel" data-panel="memory" hidden>
-  <div class="memory-grid" id="memory-list"></div>
-</div>
-
-<div class="tab-panel" data-panel="progress" hidden>
-  <div class="review-stats" id="progress-stats"></div>
-  <div class="grid-2" style="margin-top:18px">
-    <section class="panel" aria-labelledby="pg-ach-title"><h2 id="pg-ach-title">{{ t('garden.earned') }} {{ icon("stars") }}</h2><ul class="list" id="progress-achievements"></ul><a class="small" href="/achievements/">{{ t('garden.allAchievements') }}</a></section>
-    <section class="panel" aria-labelledby="pg-season-title"><h2 id="pg-season-title">{{ t('garden.seasonCollections') }}</h2><div id="season-collections"></div></section>
-  </div>
-</div>
+<section class="panel" aria-labelledby="garden-summary-title" style="margin-bottom:16px">
+  <h2 id="garden-summary-title" class="visually-hidden">{{ t('garden.summary') }}</h2>
+  <div class="grid-3" id="garden-summary" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div>
+</section>
+<div class="garden-grid" id="garden"></div>
+<p class="small muted" id="garden-legend" style="margin-top:12px"></p>
 {% endblock %}
-{% block page_scripts %}<script type="module" src="/static/js/garden.js?v={{ static_version() }}"></script><script type="module" src="/static/js/garden-worlds.js?v={{ static_version() }}"></script>{% endblock %}
+{% block page_scripts %}<script type="module" src="/static/js/garden.js?v={{ static_version() }}"></script>{% endblock %}

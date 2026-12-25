@@ -10,7 +10,6 @@ from app.core.timeutils import local_today
 from app.models.habits import Habit, HabitCheck
 from app.models.user import User
 from app.schemas.habits import HabitCreate, HabitUpdate
-from app.services import events
 from app.services.common import patch_values
 
 # Streak = length of the run of consecutive check dates that ends today or yesterday
@@ -136,8 +135,6 @@ def toggle_check(db: Session, habit: Habit, day: date | None = None) -> dict:
     )
     set_check(db, habit, day, checked is None)
     db.commit()
-    if checked is None:
-        events.emit(db, habit.user, "habit")
     return {
         "habit_id": habit.id, "date": day, "checked": checked is None,
         "streak": streak(db, habit.id, today),

@@ -1,6 +1,6 @@
 # Mooni (formerly Bloom) FastAPI rewrite: progress log
 
-Spec: `Bloom_TZ_v4.3.md` (repo root). Plan: `docs/MIGRATION_PLAN.md`.
+Spec: `Bloom_TZ_v5.0.md` (repo root; replaces v4.3, which stays for reference). Plan: `docs/MIGRATION_PLAN.md`.
 Checks after every stage: `pytest`, `ruff check .`, `alembic downgrade base && alembic upgrade head && alembic check`,
 uvicorn smoke test on port 8000.
 
@@ -298,6 +298,110 @@ Spec: 3.24, 4, 5.9, 5.10, 6.2 (`/valley/`, `/valley/<id>/`), 6.2.1 section 7, 6.
 - Landing demo counter «4 / 10» decor → «4 / 12» (the counters are illustrative, not the demo's numbers).
 - `.env`: the nine old Django variables removed (SECRET_KEY and TIME_ZONE kept). The six old screenshots
   not used by the README deleted.
+
+## Spec v5.0 (user request, 2026-12-25)
+Our earlier decisions override v5.0 where they differ: name Mooni, fonts Patrick Hand / Neucha / Quicksand,
+original section icons (no `*-vivid`), PostgreSQL 19 on 5437, TIME_ZONE Asia/Dushanbe, VPS deploy with
+Caddy (not Render/Railway), bell, RU/EN, notebook diary, pink filled hearts, decluttered /today/.
+The spec file came from Downloads and was copied to the repo root.
+
+### A. Game layer removed
+- Removed: garden worlds, decor + inventory, Memory Corner, achievements, season collections, activity
+  streak, Starlight Valley — models, schemas, services (`events`, `achievements`, `activity`, `worlds`,
+  `valley`), API routers, pages (`/garden/inventory/`, `/achievements/`, `/valley/…`), JS, CSS, locale
+  sections, nav link, landing sections (world tabs, Garden Progress counters, Valley), the profile and
+  review achievement blocks, seed reference data, tests. Removed routes answer 404 (tests).
+- Kept: «Мой сад» bouquets on `/garden/` (only the bouquets panel; the season line came from the removed
+  seasons API) and the landing scene with the penguin, moon-star and pearl-shell illustrations + the
+  bouquet collection. All SVGs stay in `static/` as illustrations (spec 6.5); `build_sprites` unchanged.
+- Added `GET /garden/bouquets` (spec 5.7; it never existed): ended months with the fixed stage, flower,
+  sprite and percent, oldest first.
+- Landing «Без наказаний» text is now the v5.0 one; scene label / demo note no longer mention decor.
+- DB: code stopped using the tables first; `pg_dump -Fc bloom_dev` → `backups/bloom_dev_before_v5_2026-12-25.dump`
+  (git- and docker-ignored), verified by restoring into a throwaway DB (row counts of all 44 tables
+  identical); then migration `346b497fe99c drop game layer` (runs the downgrades of the two game
+  migrations + drops their enum types; its downgrade re-creates the empty tables). Applied to bloom_dev.
+
+### B. Stage 9: universities, what to bring, schedule display, long-term / measurable goals
+- `Application` + `DocumentItem` (`/applications/`, `/applications/{id}/documents/`, `…/documents/copy`).
+  Decisions: date-only deadline keeps `deadline_time` null and `deadline_at` null (no invented time);
+  exact deadline → `deadline_at` in UTC, the page shows the university's time and the browser's local time.
+  Time zone defaults to the site's TIME_ZONE, validated as IANA. Order: not submitted first, then by the
+  exact deadline (date-only = end of that day in the university's zone, only for ordering).
+  Submission = `PATCH {"submitted": true|false}` («Заявка подана» / undo; a repeat keeps the first time).
+  Copy appends only titles and order (marks start empty); a foreign source or target → 404.
+  Reordering: `PATCH position` renumbers the list.
+- `SubjectItem` + `BagItem` (`/subjects/{id}/items/`, `GET/PATCH /bag/{date}`). The list is computed from
+  the schedule on every request (so schedule changes apply at once); titles merge after collapsing spaces
+  and casefolding; marks and one-off items are rows of that date only. PATCH takes one change:
+  `{title, packed}` or `{title, extra: add|remove}`. Sunday has no classes.
+  UI: «Что взять» button in the schedule panel → `/schedule/bag/`; things of a subject in a dialog
+  from the subject row on `/study/`.
+- Schedule slots show one line «09:30–10:45 · Python · 204» (§3.4).
+- Goals: `long_term`, `initial/current/target/unit` (+ check constraint initial ≠ target; old goals get
+  long_term = false). Measurable progress = 100 × (current − initial) / (target − initial), clamped
+  0–100; `current` defaults to `initial`; equal start/target or only one of them → 400.
+  Decision (v5.0 text): ordinary goal progress = share of complete milestones (status done, or all
+  linked tasks done) — replaces the v4.3 average of milestone percents. Tab «Долгосрочные» on `/goals/`,
+  «Добавить этап» when a goal has no milestones, long-term checkbox and current value on the goal page.
+- Entry point: chip «Университеты» in the `/study/` header. Bottom bar still 5 icons (test).
+- Migration `776b4507f56c`. Demo: two applications of one university, «Ноутбук» on SQL and Python
+  (both Monday), a manual long-term goal (A1…C1) and a measurable one (9 of 24 books).
+
+### C. Stage 10: terms, languages, shared practice
+- Models `app/models/learning.py`: Track, Topic, Term, Language, Word, Example, Practice (as in §4); migration
+  `364b18dfb04d`. Practice has a CHECK for exactly one of topic/language and one extra column `is_retry_round`
+  (to show «Круг «Ещё раз»»; the retry round replaces ordered_ids with retry_ids).
+- API `/tracks/`, `/topics/` (PATCH track_id moves a topic), `/terms/` (track_id, topic_id, q over title and all
+  text fields), `/languages/`, `/words/` (language_id, q over expression/translation), `/words/{id}/examples/`,
+  `/practice/` (start or continue; `restart` for «Начать заново»), `/practice/{id}`, `/practice/{id}/answer`.
+  Ownership through the parent chain: foreign path id → 404, foreign parent id in the body → 400.
+- Practice: the server shuffles card ids once; deleted cards are skipped (and not counted in «N из M»); an
+  answer for another card id changes nothing; one unfinished session per topic, or per language + direction.
+- Pages `/terms/`, `/languages/` (chips in /study/, links in profile), shared `static/js/practice.js`.
+  `confirmButton` got an optional confirmation text: deleting a non-empty track/topic/dictionary says
+  «Удалить вместе с: N карточек?». Empty topic or dictionary: «Повторить» opens the first card form.
+  Code is a `<pre>` inside `.scroll-x` (no new CSS rules).
+- Seed: Backend → Python (3 terms), Django (4 terms); dictionaries Корейский (배 with two meanings) and
+  Французский. Tests: tests/test_learning.py (§7 tests 21, 22), seed and page tests.
+
+### D. Stage 11: Writing with prompts, Future Me
+- Models `app/models/writing.py`: Prompt, PromptSeen, WritingEntry, Letter; migration `830d77713433`.
+- Prompts: 75 shared ones (5 per genre × 5 genres × en/fr/ko, the 9 spec examples included) in
+  `scripts/demo.json["prompts"]`, loaded idempotently by `load_reference`. Genre codes: choice, alt_life,
+  letter, mystery, debate. A dictionary is matched to prompts by its code (en-US → en), or by its name
+  when it has no code, so any other language works with own prompts. SQLAdmin: «Вопросы Writing».
+- Draw without repeats: prompts shown fewer times come first; after the set is used up it starts over,
+  avoiding the prompt shown last (history kept in prompt_seen, nothing deleted). Shared prompts → 403 on
+  PATCH/DELETE; someone else's own prompt → 404.
+- Writing entries: PATCH needs `revision` (row lock); a stale one → 409 with a fixed message, the page
+  keeps the text and offers «Скопировать мой текст» / «Загрузить сохранённую версию». Page: autosave 1 s
+  after typing, «Сохранено» only after the answer, «Повторить» + beforeunload on failure, no save during
+  IME composition, «Другой вопрос» saves a started text with the old prompt and offers a new draft.
+- Future Me (§5.9, strict): list = envelopes only; GET returns `body` only for a draft or an opened letter
+  (otherwise null); PATCH/DELETE of a sealed letter → 403; seal → unlock_at = midnight of open_date in the
+  letter's IANA zone, fixed in UTC under a row lock; open → 403 before unlock_at, first opened_at kept;
+  someone else's → 404. Every /letters response has `Cache-Control: no-store`; 422 errors on /letters drop
+  the echoed input; the page HTML carries no letter data; pagehide/pageshow clear and re-check. Letters
+  are not in the admin, search or any export. Open date must be after today in the chosen zone.
+- Entry points: «Writing» chip in /study/, «Future Me · Письма себе» link in /diary/, profile links.
+- Seed: two Writing texts (ko draft, fr finished), letter «Первое лето после школы» (17.06.2027,
+  Asia/Dushanbe) and «Перед первым экзаменом» whose date passed 3 days ago (for the defence demo).
+- Tests: tests/test_writing.py (§7 test 23), tests/test_letters.py (§7 test 24, server time frozen at
+  23:59:59 / 00:00 Asia/Dushanbe). Network error, IME and two-tab conflict were also checked in a
+  headless browser.
+
+### E. Stage 12: checks
+- §7 tests 1–27 all have tests; test_access got a v5.0 block (lists, 404 by id, nested actions, 401 for the
+  new routes). Full run: 518 passed; ruff, format and scripts.check_migrations clean.
+- Screenshots of all pages at 360 and 1280 px (no JS errors) compared with the pre-v5.0 set. Differences:
+  removed game blocks (sidebar Valley link, achievements in profile/review, garden worlds/decor, landing
+  game sections), new entry points (Study chips, «Что взять», diary → Future Me, profile links), new demo
+  data (two goals) and seeded timestamps. One spec-required change: ordinary goal progress is now the share
+  of completed milestones (v5.0 §3.19), so «Закрыть сессию без долгов» shows 33 % instead of 50 %.
+- README pages table and screenshots (Valley → Terms), DEPLOY seed note updated.
+- bloom_dev: migrated to head `830d77713433`, not reseeded, so its shared Writing prompts are empty until
+  `load_reference` runs (`python -m scripts.seed_demo` would also re-create the demo user; not run).
 
 ## Open questions (for the user)
 - Landing headline «Сад, который растёт вместе с тобой» is kept verbatim from §6.2.1 (informal «ты», not gendered).

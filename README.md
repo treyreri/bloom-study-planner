@@ -1,14 +1,14 @@
 # Mooni: study planner
 
 Graduation project: a study planner where each month grows its own pixel flower.
-Spec: `Bloom_TZ_v4.3.md`. Progress log and decisions: `docs/PROGRESS.md`; parity with the earlier
+Spec: `Bloom_TZ_v5.0.md` (replaces v4.3). Progress log and decisions: `docs/PROGRESS.md`; parity with the earlier
 React version: `docs/PARITY.md`; deployment: `DEPLOY.md`.
 
 | Landing | Today |
 | --- | --- |
 | ![Landing](docs/screenshots/landing.png) | ![Today](docs/screenshots/today.png) |
-| **Garden** | **Starlight Valley** |
-| ![Garden](docs/screenshots/garden.png) | ![Starlight Valley](docs/screenshots/valley.png) |
+| **Garden** | **Terms** |
+| ![Garden](docs/screenshots/garden.png) | ![Terms](docs/screenshots/terms.png) |
 
 ## Stack
 
@@ -46,15 +46,18 @@ in a cookie.
 | `/today/` | Dashboard: quote, today's tasks, nearest deadline, habits, flower of the month, notifications |
 | `/month/` | Month plan, calendar with hearts, flower of the month, tasks of a day |
 | `/tasks/` | To-do list with filters and search |
-| `/study/` | Subjects, deadlines with countdown, weekly schedule |
+| `/study/` | Subjects (with things to bring), deadlines with countdown, weekly schedule |
+| `/universities/` | Applications: deadlines in the university's time zone, own document checklists |
+| `/schedule/bag/` | What to bring for the classes of a chosen day |
+| `/terms/`, `/languages/` | Track → topic → term cards; dictionaries with examples; shared practice mode |
+| `/writing/` | Texts in a learning language with prompts (EN/FR/KO set + own), autosave |
+| `/letters/` | Future Me: letters to yourself, sealed until midnight of a date in a chosen time zone |
 | `/habits/`, `/routines/` | Habit grid with streaks; morning / evening routines |
 | `/focus/` | Pomodoro timer, concentration mode, statistics |
-| `/diary/` | Weekly reflections, journal entries with photos, archive, on this day |
+| `/diary/` | Weekly reflections, journal entries with photos, archive, on this day, link to Future Me |
 | `/review/`, `/reset/` | Week review; Gentle Reset after a break |
-| `/garden/` | Monthly bouquets, worlds, Memory Corner, garden progress |
-| `/garden/inventory/`, `/achievements/` | Decorations and achievements |
-| `/valley/` | Starlight Valley: territories opened by days of activity in a row |
-| `/braindump/`, `/wishlist/`, `/goals/` | Brain Dump, Wishlist, Goals with milestones |
+| `/garden/` | «Мой сад»: monthly bouquets |
+| `/braindump/`, `/wishlist/`, `/goals/` | Brain Dump, Wishlist, Goals with milestones (long-term and measurable) |
 | `/profile/` | Avatar, greeting name, accent colour, semester goal, account |
 | `/docs` | Swagger UI (Authorize with username/password) |
 
@@ -91,9 +94,9 @@ tests/         pytest
 ## Sources & licenses
 
 **Sprites.** All pixel art is part of this project; none is taken from third parties.
-- Flowers (8 flowers × 4 stages), penguin, gamepad, moon, decorations (including the Memory Corner
-  photo frame and Memory Tree), Starlight Valley islands and objects, cursors and favicon are
-  generated from code: `python -m scripts.build_sprites` (with `scripts/decor_sprites.py` and
+- Flowers (8 flowers × 4 stages), penguin, gamepad, moon, cursors and favicon are generated from
+  code; the decoration and valley sprites of the removed game layer (spec v5.0) stay in the repo as
+  static illustrations only. Generator: `python -m scripts.build_sprites` (with `scripts/decor_sprites.py` and
   `scripts/valley_sprites.py`). Output: `app/static/img/flowers/`, `img/pixel/`, `img/valley/`.
 - Section icons (`app/static/img/pixel-icons/`, 24×24) and hearts (`app/static/img/hearts/`) were
   drawn for the earlier React version of this project and are kept unchanged.

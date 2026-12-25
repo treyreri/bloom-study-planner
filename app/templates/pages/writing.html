@@ -1,0 +1,91 @@
+{% extends "app.html" %}
+{% from "macros/pixel.html" import icon %}
+{% block title %}Writing{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <a class="small" href="/study/">{{ icon("left") }} {{ t('nav.study') }}</a>
+    <h1>Writing {{ icon("edit") }}</h1>
+  </div>
+  <p class="muted">{{ t('writing.subtitle') }}</p>
+</div>
+<section class="card" aria-labelledby="w-start-title">
+  <h2 id="w-start-title" class="visually-hidden">{{ t('writing.start') }}</h2>
+  <div class="field-row" style="align-items:flex-end">
+    <div class="field"><label for="w-language">{{ t('writing.language') }}</label><select class="input" id="w-language"></select></div>
+    <div class="field" style="flex:0 0 auto"><a class="small" href="/languages/">{{ t('writing.addLanguage') }}</a></div>
+  </div>
+  <div class="chips" role="group" aria-label="{{ t('writing.genre') }}" id="w-genres">
+    <button type="button" class="chip" data-genre="" aria-pressed="true">{{ t('writing.anyGenre') }}</button>
+    {% for g in ['choice', 'alt_life', 'letter', 'mystery', 'debate'] %}<button type="button" class="chip" data-genre="{{ g }}" aria-pressed="false">{{ t('writing.genres.' ~ g) }}</button>{% endfor %}
+  </div>
+  <div class="dialog-actions" style="justify-content:flex-start;flex-wrap:wrap">
+    <button type="button" class="btn" id="w-suggest">{{ icon("stars") }} {{ t('writing.suggest') }}</button>
+    <button type="button" class="btn ghost" id="w-own">{{ icon("edit") }} {{ t('writing.ownTopic') }}</button>
+  </div>
+  <p class="form-error" role="alert" id="w-start-error"></p>
+</section>
+
+<section class="card diary-entry" id="w-editor" aria-labelledby="w-title-label" style="margin-top:18px" hidden>
+  <div class="field"><label for="w-title" id="w-title-label">{{ t('writing.title') }}</label><input class="input" type="text" id="w-title" maxlength="200" dir="auto" placeholder="{{ t('writing.titlePlaceholder') }}" autocomplete="off"></div>
+  <div id="w-prompt-box" hidden>
+    <div class="small muted">{{ t('writing.question') }}</div>
+    <p class="entry-text" id="w-prompt" dir="auto" style="margin:2px 0 6px"></p>
+    <button type="button" class="btn ghost small" id="w-another">{{ t('writing.another') }}</button>
+  </div>
+  <div class="field" style="margin-top:10px"><label for="w-body">{{ t('writing.text') }}</label><textarea id="w-body" rows="12" dir="auto"></textarea></div>
+  <div class="panel-head" style="flex-wrap:wrap;gap:8px">
+    <span class="small muted" id="w-status" role="status" aria-live="polite"></span>
+    <span>
+      <button type="button" class="btn ghost small" id="w-retry" hidden>{{ t('writing.retry') }}</button>
+      <button type="button" class="btn small" id="w-done"></button>
+    </span>
+  </div>
+  <div class="panel" id="w-conflict" role="alert" hidden style="margin-top:10px">
+    <p id="w-conflict-text" style="margin-top:0"></p>
+    <div class="dialog-actions" style="justify-content:flex-start;flex-wrap:wrap">
+      <button type="button" class="btn ghost small" id="w-copy">{{ t('writing.copyMine') }}</button>
+      <button type="button" class="btn small" id="w-reload">{{ t('writing.loadSaved') }}</button>
+    </div>
+  </div>
+</section>
+
+<div class="grid-2" style="margin-top:18px">
+  <section class="panel" aria-labelledby="w-archive-title">
+    <div class="panel-head">
+      <h2 id="w-archive-title">{{ t('writing.archive') }}</h2>
+      <div class="chips" role="group" aria-label="{{ t('writing.statusFilter') }}" id="w-filter">
+        <button type="button" class="chip" data-status="" aria-pressed="true">{{ t('writing.all') }}</button>
+        <button type="button" class="chip" data-status="draft" aria-pressed="false">{{ t('writing.drafts') }}</button>
+        <button type="button" class="chip" data-status="done" aria-pressed="false">{{ t('writing.finished') }}</button>
+      </div>
+    </div>
+    <ul class="list" id="w-archive"></ul>
+  </section>
+  <section class="panel" aria-labelledby="w-prompts-title">
+    <h2 id="w-prompts-title">{{ t('writing.myPrompts') }}</h2>
+    <p class="small muted">{{ t('writing.myPromptsHelp') }}</p>
+    <ul class="list" id="w-prompts"></ul>
+    <form id="w-prompt-form" novalidate style="margin-top:8px">
+      <div class="field"><label for="w-new-question">{{ t('writing.newQuestion') }}</label><textarea class="input" id="w-new-question" name="question" rows="2" maxlength="1000" dir="auto"></textarea></div>
+      <div class="field-row" style="align-items:flex-end">
+        <div class="field"><label for="w-new-genre">{{ t('writing.genre') }}</label>
+          <select class="input" id="w-new-genre" name="genre">{% for g in ['choice', 'alt_life', 'letter', 'mystery', 'debate'] %}<option value="{{ g }}">{{ t('writing.genres.' ~ g) }}</option>{% endfor %}</select>
+        </div>
+        <div class="field" style="flex:0 0 auto"><button type="submit" class="btn">{{ t('writing.addQuestion') }}</button></div>
+      </div>
+      <p class="form-error" role="alert"></p>
+    </form>
+  </section>
+</div>
+<dialog id="w-new-draft" aria-labelledby="w-new-draft-title">
+  <h2 id="w-new-draft-title">{{ t('writing.newDraftTitle') }}</h2>
+  <p>{{ t('writing.newDraftText') }}</p>
+  <p class="entry-text" id="w-new-draft-prompt" dir="auto"></p>
+  <div class="dialog-actions">
+    <button type="button" class="btn ghost" data-close>{{ t('writing.keepWriting') }}</button>
+    <button type="button" class="btn" id="w-new-draft-ok">{{ t('writing.openNewDraft') }}</button>
+  </div>
+</dialog>
+{% endblock %}
+{% block page_scripts %}<script type="module" src="/static/js/writing.js?v={{ static_version() }}"></script>{% endblock %}

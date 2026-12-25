@@ -24,3 +24,6 @@ media/
 # Operating system
 .DS_Store
 Thumbs.db
+
+# database backups (personal data)
+backups/

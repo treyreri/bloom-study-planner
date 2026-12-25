@@ -79,42 +79,7 @@ def landing(request: Request, user: MaybePageUser, db: DbSession):
         season_label=translate(f"seasons.{season}").lower(),
         season_flower=flower,
         season_flower_title=ref_text(titles.get(flower, flower)).lower(),
-        worlds=_landing_worlds(db),
-        valley_demo_streak=VALLEY_DEMO_STREAK,
-        valley_territories=_landing_valley(db),
     )
-
-
-def _landing_worlds(db) -> list[dict]:
-    """World tabs of landing section 5 from the reference table (open = no unlock rule)."""
-    from sqlalchemy import select
-
-    from app.models.worlds import GardenWorld
-    from app.services.achievements import rule_text
-
-    worlds = db.scalars(select(GardenWorld).order_by(GardenWorld.order, GardenWorld.id))
-    return [{"theme": w.theme, "title": w.title, "open": not w.unlock_rule,
-             "hint": rule_text(w.unlock_rule)} for w in worlds]  # fmt: skip
-
-
-VALLEY_DEMO_STREAK = 47  # landing counter "47 дней активности подряд (демо)"
-
-
-def _landing_valley(db) -> list[dict]:
-    """Territories of landing section 7 with their thresholds; open = reached by the demo streak."""
-    from sqlalchemy import select
-
-    from app.models.valley import GameWorld, Territory
-    from app.services.valley import threshold
-
-    query = (select(Territory).join(GameWorld).where(GameWorld.is_active)
-             .order_by(GameWorld.order, Territory.order, Territory.id))  # fmt: skip
-    rows = []
-    for t in db.scalars(query):
-        days = threshold(t.unlock_rule) or 0
-        rows.append({"title": t.title, "days": days, "background": t.background,
-                     "open": days <= VALLEY_DEMO_STREAK})  # fmt: skip
-    return rows
 
 
 @router.get("/login/")
@@ -159,9 +124,12 @@ APP_PAGES = [
     ("/routines/", "pages/routines.html", "routines"),
     ("/review/", "pages/review.html", "diary"),
     ("/reset/", "pages/reset.html", "today"),
-    ("/garden/inventory/", "pages/inventory.html", "garden"),
-    ("/achievements/", "pages/achievements.html", "garden"),
-    ("/valley/", "pages/valley.html", "valley"),
+    ("/universities/", "pages/universities.html", "study"),
+    ("/schedule/bag/", "pages/bag.html", "study"),
+    ("/terms/", "pages/terms.html", "study"),
+    ("/languages/", "pages/languages.html", "study"),
+    ("/writing/", "pages/writing.html", "study"),
+    ("/letters/", "pages/letters.html", "diary"),
 ]
 
 
@@ -194,23 +162,3 @@ def goal_page(goal_id: int, request: Request, user: PageUser, db: DbSession):
     if goal is None or goal.user_id != user.id:
         return not_found(request)
     return render(request, "pages/goal.html", user, active="goals", goal=goal)
-
-
-@router.get("/valley/{territory_id}/")
-def territory_page(territory_id: int, request: Request, user: PageUser, db: DbSession):
-    """An open territory; a closed one answers 403 with the unlock hint, like the API (spec 5.9)."""
-    from app.models.valley import Territory
-    from app.services import activity, valley
-
-    territory = db.get(Territory, territory_id)
-    if territory is None:
-        return not_found(request)
-    if territory.id not in valley.opened_ids(db, user):
-        streak = activity.current_streak(db, user)
-        days, _, note = valley.hint(territory, streak)
-        response = render(request, "pages/valley-locked.html", user, active="valley",
-                          territory=territory, days=days, hint=note)  # fmt: skip
-        response.status_code = 403
-        return response
-    return render(request, "pages/valley-territory.html", user, active="valley",
-                  territory=territory)  # fmt: skip

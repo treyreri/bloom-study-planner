@@ -1,4 +1,4 @@
-"""garden: reference tables Season and Flower (spec §4). Worlds and decor: models/worlds.py."""
+"""garden: reference tables Season and Flower (spec §4)."""
 
 from sqlalchemy import CheckConstraint, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship

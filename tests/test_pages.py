@@ -21,7 +21,18 @@ APP_PAGES = [
     "/goals/",
     "/routines/",
 ]
-OTHER_PAGES = ["/review/", "/reset/", "/garden/inventory/", "/achievements/", "/valley/"]
+OTHER_PAGES = [
+    "/review/",
+    "/reset/",
+    "/universities/",
+    "/schedule/bag/",
+    "/terms/",
+    "/languages/",
+    "/writing/",
+    "/letters/",
+]
+# pages of the game layer removed in v5.0 (worlds, decor, achievements, Starlight Valley)
+REMOVED_PAGES = ["/garden/inventory/", "/achievements/", "/valley/", "/valley/1/"]
 
 
 @pytest.fixture
@@ -226,7 +237,7 @@ def test_journal_entry_page(logged_in, db, user_a, user_b):
 
 
 def test_today_is_decluttered(logged_in):
-    """Streak, «В этот день» and timer minutes live on /valley/, /diary/ and /focus/ only."""
+    """«В этот день» and timer minutes live on /diary/ and /focus/ only; no activity streak."""
     html = logged_in.get("/today/").text
     for gone in ('id="otd-block"', 'id="streak-days"', 'id="focus-today"', 'id="focus-week"'):
         assert gone not in html
@@ -273,77 +284,108 @@ def test_goal_page(logged_in, db, user_a, user_b):
 
 
 def test_landing_garden_section_5(client, reference):
-    """§6.2.1 section 5: world tabs with unlock conditions, decor, counters, bouquet collection."""
+    """§6.2.1 section 5: season, demo scene with the penguin, bouquet collection; no game blocks."""
     html = client.get("/").text
-    for title in ("Мой сад", "Сакуровая аллея", "Жемчужная лагуна", "Лунный сад"):
-        assert f'data-title="{title}"' in html
-    assert "2 собранных букета" in html and "5 достижений" in html
-    assert "3 пройденных этапа цели" in html
     for code in ("moon-star", "pearl-shell", "penguin"):
         assert f"/static/img/pixel/{code}.svg" in html
-    assert 'aria-label="Garden Progress"' in html
-    assert "Коллекция букетов" in html
-    assert "демонстрационные" in html
+    assert "Коллекция букетов" in html and "демонстрационные" in html
+    for gone in (
+        "data-world=",
+        "Garden Progress",
+        "landing-valley",
+        "Starlight Valley",
+        "достижен",
+        "декорац",
+        "landing.js",
+    ):
+        assert gone not in html, gone
+    assert "Цветок не вянет. Букеты сохраняются." in html
 
 
-def test_garden_page_tabs(logged_in):
+def test_garden_page_is_bouquets_only(logged_in):
     html = logged_in.get("/garden/").text
-    for tab in ("Букеты", "Миры", "Memory Corner", "Garden Progress"):
-        assert tab in html
-    assert 'href="/garden/inventory/"' in html and 'href="/achievements/"' in html
+    assert 'id="garden"' in html and 'id="garden-summary"' in html
+    for gone in (
+        "Миры",
+        "Memory Corner",
+        "Garden Progress",
+        "/garden/inventory/",
+        "/achievements/",
+        "/valley/",
+        "garden-worlds.js",
+    ):
+        assert gone not in html, gone
 
 
-def test_profile_shows_achievements_block(logged_in):
-    assert 'id="profile-achievements"' in logged_in.get("/profile/").text
+def test_profile_has_no_achievements(logged_in):
+    html = logged_in.get("/profile/").text
+    assert 'id="profile-achievements"' not in html and "/achievements/" not in html
 
 
-def test_landing_valley_section(client, reference):
-    html = client.get("/").text
-    assert "landing-valley" in html and "Starlight Valley" in html
-    assert "47" in html and "дней активности подряд (демо)" in html
-    assert "/static/img/pixel/star-jar.svg" in html
-    assert html.count('class="valley-territory open"') == 2  # 30 and 45 days with the demo 47
-    assert html.count('class="valley-territory locked"') == 3
-    assert 'aria-label="Moonlit Observatory — откроется на 60-м дне streak"' in html
-    assert "/static/img/valley/first-arrival/background.svg" in html
+@pytest.mark.parametrize("path", REMOVED_PAGES)
+def test_removed_pages_are_404(logged_in, path):
+    assert logged_in.get(path).status_code == 404
 
 
-def _open_valley(db, user, days):
-    from datetime import timedelta
+def test_no_links_to_removed_routes(logged_in, client, reference):
+    """§7 test 27: no page links to a removed route (sidebar, «Ещё» sheet, landing, profile)."""
+    pages = [client.get("/").text] + [logged_in.get(p).text for p in [*APP_PAGES, *OTHER_PAGES]]
+    for html in pages:
+        for gone in REMOVED_PAGES[:3]:
+            assert f'href="{gone}' not in html, gone
 
-    from app.core.timeutils import local_today
-    from app.models.valley import ActivityDay, ActivityEvent
-    from app.services import valley
 
-    for n in range(days):
-        db.add(ActivityDay(user_id=user.id, date=local_today() - timedelta(days=n),
-                           first_event=ActivityEvent.task))  # fmt: skip
+def test_goal_page_offers_add_milestone_and_long_term(logged_in, db, user_a):
+    from app.models.goals import Goal
+
+    goal = Goal(user_id=user_a.id, title="Арабский", start_date=date(2026, 12, 1))
+    db.add(goal)
     db.commit()
-    valley.check_unlocks(db, user)
+    html = logged_in.get(f"/goals/{goal.id}/").text
+    assert 'id="add-first-ms"' in html and "Добавить этап" in html
+    assert 'id="goal-long"' in html and 'id="goal-values"' in html
 
 
-def test_valley_pages(logged_in, db, user_a, reference):
-    from sqlalchemy import select
-
-    from app.models.valley import Territory
-
-    _open_valley(db, user_a, 47)
-    ids = {t.code: t.id for t in db.scalars(select(Territory))}
-    valley_page = logged_in.get("/valley/")
-    assert valley_page.status_code == 200 and "valley.js" in valley_page.text
-    page = logged_in.get(f"/valley/{ids['whispering-garden']}/")
-    assert page.status_code == 200
-    assert "Whispering Garden" in page.text and "valley-territory.js" in page.text
-    locked = logged_in.get(f"/valley/{ids['moonlit-observatory']}/")
-    assert locked.status_code == 403
-    assert "Ещё 13 дней — и откроется Moonlit Observatory" in locked.text
-    assert "откроется на 60-м дне streak" in locked.text
-    assert logged_in.get("/valley/999999/").status_code == 404
+def test_goals_page_has_long_term_tab(logged_in):
+    html = logged_in.get("/goals/").text
+    assert 'data-status="long"' in html and "Долгосрочные" in html
+    assert 'name="initial"' in html and 'name="target"' in html
 
 
-def test_valley_pages_need_login(client):
-    assert client.get("/valley/1/", follow_redirects=False).status_code == 303
+def test_study_links_new_sections(logged_in):
+    """New sections are reached from inside «Учёба» (spec 6.2), not from the bottom bar."""
+    html = logged_in.get("/study/").text
+    assert 'href="/universities/"' in html and 'href="/schedule/bag/"' in html
+    assert 'id="items-dialog"' in html
+    assert 'href="/terms/"' in html and 'href="/languages/"' in html
 
 
-def test_garden_links_to_valley(logged_in):
-    assert 'href="/valley/"' in logged_in.get("/garden/").text
+def test_profile_links_new_sections(logged_in):
+    html = logged_in.get("/profile/").text
+    for path in ("/universities/", "/terms/", "/languages/", "/writing/", "/letters/"):
+        assert f'href="{path}"' in html
+
+
+def test_terms_and_languages_pages_use_shared_practice(logged_in):
+    terms = logged_in.get("/terms/").text
+    assert 'id="practice"' in terms and 'id="term-dialog"' in terms and 'name="code"' in terms
+    langs = logged_in.get("/languages/").text
+    assert 'id="practice"' in langs and 'id="word-dialog"' in langs and 'value="rtl"' in langs
+
+
+def test_bottom_bar_keeps_five_icons(logged_in):
+    import re
+
+    html = logged_in.get("/today/").text
+    bar = html.split('class="bottom-nav"', 1)[1].split("</nav>", 1)[0]
+    assert len(re.findall(r"<a |<button ", bar)) == 5
+
+
+def test_writing_and_future_me_entry_points(logged_in):
+    assert 'href="/writing/"' in logged_in.get("/study/").text
+    assert 'href="/letters/"' in logged_in.get("/diary/").text
+    writing = logged_in.get("/writing/").text
+    for marker in ('id="w-body"', 'data-genre="mystery"', 'id="w-retry"', 'id="w-conflict"'):
+        assert marker in writing
+    letters = logged_in.get("/letters/").text
+    assert 'id="seal-dialog"' in letters and 'list="letter-tz-list"' in letters

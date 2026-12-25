@@ -9,13 +9,12 @@ from app.core.timeutils import local_today
 from app.models.habits import Habit
 from app.models.planner import MonthPlan
 from app.models.user import User
-from app.services import achievements, garden, habits, journal, planner, reset, stats, study, valley
+from app.services import garden, habits, journal, planner, reset, stats, study
 
 
 def dashboard(db: Session, user: User) -> dict:
     today = local_today()
     garden.lock_finished_months(db, user.id, today)
-    achievements.check(db, user)  # bouquets of ended months may complete achievements
 
     tasks_today = planner.today_tasks(db, user)
     upcoming = study.upcoming_deadlines(db, user, today)
@@ -68,5 +67,4 @@ def dashboard(db: Session, user: User) -> dict:
         "focus_minutes_week": stats.pomodoro_minutes(db, user, week_start, today),
         "on_this_day": journal.on_this_day(db, user),
         "reset_needed": reset.reset_needed(user),
-        "streak": valley.streak_info(db, user),
     }

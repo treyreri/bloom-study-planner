@@ -77,6 +77,7 @@ function drawSubjects() {
       el('div', { class: 'grow' },
         el('div', { text: s.name }),
         el('div', { class: 'small muted', text: [s.teacher, roomText(s.room)].filter(Boolean).join(' · ') })),
+      el('button', { type: 'button', class: 'icon-btn', title: t('bag.items'), 'aria-label': t('bag.itemsOf', { name: s.name }), onclick: () => openItems(s) }, icon('bow')),
       el('button', { type: 'button', class: 'icon-btn', 'aria-label': t('common.editItem', { name: s.name }), onclick: () => editSubject(s) }, icon('edit')),
       deleteButton(s.name, `subjects/${s.id}`, loadAll))));
   }
@@ -150,11 +151,10 @@ async function loadSchedule() {
         ...(daySlots.length
           ? daySlots.map((s) => {
             const room = subjects.find((x) => x.id === s.subject_id)?.room;
+            // §3.4: «09:30–10:45 · Python · 204»
+            const line = [`${s.start_time.slice(0, 5)}–${s.end_time.slice(0, 5)}`, s.subject.name, room].filter(Boolean).join(' · ');
             return el('div', { class: 'slot', style: `--dot:${s.subject.color}` },
-              el('div', { class: 'grow' },
-                el('div', { class: 'num small', text: `${s.start_time.slice(0, 5)}–${s.end_time.slice(0, 5)}` }),
-                el('div', { text: s.subject.name }),
-                room ? el('div', { class: 'small muted', text: roomText(room) }) : null),
+              el('div', { class: 'grow slot-line', text: line }),
               deleteButton(s.subject.name, `schedule/${s.id}`, loadSchedule));
           })
           : [el('p', { class: 'small muted', style: 'text-align:center' }, `${t('study.free')} `, icon('stem'))]));
@@ -172,6 +172,44 @@ $('slot-form').addEventListener('submit', (event) => {
     toast(t('study.slotAdded'), 'info', 'books');
     await loadSchedule();
   });
+});
+
+// ---------- things a subject needs (§3.14) ----------
+const itemsDialog = $('items-dialog');
+let itemsSubject = null;
+itemsDialog.querySelector('[data-close]').addEventListener('click', () => itemsDialog.close());
+
+async function drawItems() {
+  const list = $('items-list');
+  try {
+    const items = await api(`subjects/${itemsSubject.id}/items/`);
+    list.replaceChildren(...(items.length ? items.map((item) => el('li', {},
+      el('span', { class: 'grow', text: item.title }),
+      confirmButton({ class: 'icon-btn delete', 'aria-label': t('common.deleteItem', { name: item.title }) }, icon('close'),
+        async () => { await api(`subjects/${itemsSubject.id}/items/${item.id}`, { method: 'DELETE' }); drawItems(); })))
+      : [el('li', { class: 'small muted', text: t('bag.noItems') })]));
+  } catch (error) { list.replaceChildren(el('li', {}, failed(error))); }
+}
+
+function openItems(subject) {
+  itemsSubject = subject;
+  $('items-dialog-title').textContent = t('bag.itemsOf', { name: subject.name });
+  $('items-error').textContent = '';
+  drawItems();
+  itemsDialog.showModal();
+  $('items-title').focus();
+}
+
+$('items-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const title = $('items-title').value.trim();
+  $('items-error').textContent = '';
+  if (!title) { $('items-error').textContent = t('bag.titleRequired'); return; }
+  try {
+    await api(`subjects/${itemsSubject.id}/items/`, { method: 'POST', body: { title } });
+    $('items-title').value = '';
+    drawItems();
+  } catch (error) { $('items-error').textContent = error.message; }
 });
 
 async function loadAll() {

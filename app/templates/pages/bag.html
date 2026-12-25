@@ -1,0 +1,30 @@
+{% extends "app.html" %}
+{% from "macros/pixel.html" import icon %}
+{% block title %}{{ t('bag.title') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <a class="small" href="/study/#schedule">{{ icon("left") }} {{ t('study.scheduleTitle') }}</a>
+    <h1>{{ t('bag.title') }} {{ icon("bow") }}</h1>
+  </div>
+</div>
+<section class="card" aria-labelledby="bag-list-title">
+  <div class="panel-head">
+    <h2 id="bag-list-title">{{ t('bag.listTitle') }}</h2>
+    <div class="field" style="margin:0">
+      <label for="bag-date" class="visually-hidden">{{ t('common.date') }}</label>
+      <input class="input" type="date" id="bag-date">
+    </div>
+  </div>
+  <p class="small muted" id="bag-day"></p>
+  <ul class="list" id="bag-list"></ul>
+  <form id="bag-extra" class="capsule" novalidate style="margin-top:10px">
+    <label for="bag-extra-title" class="visually-hidden">{{ t('bag.addExtra') }}</label>
+    <input type="text" id="bag-extra-title" name="title" maxlength="100" placeholder="{{ t('bag.addExtra') }}" autocomplete="off">
+    <button type="submit" class="btn" aria-label="{{ t('bag.addExtra') }}">+</button>
+  </form>
+  <p class="form-error" role="alert" id="bag-error"></p>
+  <p class="small muted">{{ t('bag.help') }}</p>
+</section>
+{% endblock %}
+{% block page_scripts %}<script type="module" src="/static/js/bag.js?v={{ static_version() }}"></script>{% endblock %}

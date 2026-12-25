@@ -3,7 +3,7 @@
 A break = no visit for longer than RESET_AFTER_DAYS. While a break is detected,
 `touch_last_active` leaves `last_active_at` as it is, so the offer survives the first page
 load; finishing or skipping the wizard (`POST /reset/dismiss`) sets it to now.
-Nothing here touches bouquets, decorations or achievements (no penalties).
+Nothing here touches bouquets (no penalties).
 """
 
 from datetime import date, datetime, timedelta
@@ -18,7 +18,7 @@ from app.models.habits import Habit
 from app.models.planner import Task
 from app.models.user import User
 from app.schemas.review import ResetTasks
-from app.services import events, garden, planner
+from app.services import garden, planner
 
 
 def is_break(last_active_at: datetime | None, now: datetime | None = None) -> bool:
@@ -80,10 +80,7 @@ def act_on_tasks(db: Session, user: User, data: ResetTasks) -> dict:
 
 
 def dismiss(db: Session, user: User) -> None:
-    """Finish or skip the wizard; after a real break this counts as a return (achievement)."""
-    came_back = reset_needed(user)
+    """Finish or skip the wizard."""
     if user.profile is not None:
         user.profile.last_active_at = utc_now()
         db.commit()
-    if came_back:
-        events.emit(db, user, "comeback")

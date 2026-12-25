@@ -1,0 +1,49 @@
+{% extends "app.html" %}
+{% from "macros/pixel.html" import icon %}
+{% block title %}{{ t('terms.title') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <a class="small" href="/study/">{{ icon("left") }} {{ t('nav.study') }}</a>
+    <h1>{{ t('terms.title') }} {{ icon("journal") }}</h1>
+  </div>
+</div>
+<div class="grid-2">
+  <section class="panel" aria-labelledby="tracks-title">
+    <h2 id="tracks-title">{{ t('terms.tracks') }}</h2>
+    <p class="small muted">{{ t('terms.help') }}</p>
+    <div id="track-list"></div>
+    <form id="track-form" class="capsule" novalidate style="margin-top:10px">
+      <label for="track-title" class="visually-hidden">{{ t('terms.newTrack') }}</label>
+      <input type="text" id="track-title" name="title" maxlength="100" placeholder="{{ t('terms.newTrack') }}" autocomplete="off">
+      <button type="submit" class="btn" aria-label="{{ t('terms.newTrack') }}">+</button>
+    </form>
+    <p class="form-error" role="alert" id="track-error"></p>
+  </section>
+  <section class="card" aria-labelledby="topic-title">
+    <div class="field">
+      <label for="term-search">{{ t('terms.search') }}</label>
+      <input class="input" type="search" id="term-search" maxlength="200" autocomplete="off" placeholder="{{ t('terms.searchHint') }}">
+    </div>
+    <div id="topic-view"></div>
+  </section>
+</div>
+<section class="card" id="practice" style="margin-top:18px" hidden></section>
+<dialog id="term-dialog" aria-labelledby="term-dialog-title">
+  <h2 id="term-dialog-title"></h2>
+  <form id="term-form" novalidate>
+    <div class="field"><label for="term-title">{{ t('terms.term') }}</label><input class="input" type="text" id="term-title" name="title" maxlength="200" required dir="auto"></div>
+    <div class="field"><label for="term-definition">{{ t('terms.definition') }}</label><textarea class="input" id="term-definition" name="definition" rows="3" maxlength="5000" required dir="auto"></textarea></div>
+    <div class="field"><label for="term-usage">{{ t('terms.usage') }}</label><textarea class="input" id="term-usage" name="usage" rows="2" maxlength="5000" dir="auto"></textarea></div>
+    <div class="field"><label for="term-code">{{ t('terms.code') }}</label><textarea class="input" id="term-code" name="code" rows="4" maxlength="20000" dir="ltr" wrap="off" spellcheck="false" style="font-family:ui-monospace,Consolas,monospace;font-size:.9rem"></textarea></div>
+    <div class="field"><label for="term-contrast">{{ t('terms.contrast') }}</label><textarea class="input" id="term-contrast" name="contrast" rows="2" maxlength="5000" dir="auto"></textarea></div>
+    <div class="field"><label for="term-url">{{ t('terms.url') }}</label><input class="input" type="url" id="term-url" name="url" maxlength="500" placeholder="https://"></div>
+    <p class="form-error" role="alert"></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn ghost" data-close>{{ t('common.cancel') }}</button>
+      <button type="submit" class="btn">{{ t('common.save') }}</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}
+{% block page_scripts %}<script type="module" src="/static/js/terms.js?v={{ static_version() }}"></script>{% endblock %}

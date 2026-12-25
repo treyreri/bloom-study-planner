@@ -1,0 +1,64 @@
+{% extends "app.html" %}
+{% from "macros/pixel.html" import icon %}
+{% block title %}Future Me · {{ t('letters.title') }}{% endblock %}
+{% block content %}
+{# Letter texts never appear in this HTML: envelopes and drafts come from the API (no-store). #}
+<div class="page-head">
+  <div>
+    <a class="small" href="/diary/">{{ icon("left") }} Diary</a>
+    <h1>Future Me {{ icon("mail") }}</h1>
+  </div>
+  <p class="muted">{{ t('letters.subtitle') }}</p>
+</div>
+<div class="grid-2" id="letters-page" data-tz="{{ site_tz }}">
+  <section class="panel" aria-labelledby="letters-title">
+    <div class="panel-head">
+      <h2 id="letters-title">{{ t('letters.title') }}</h2>
+      <button type="button" class="btn" id="letter-new">{{ icon("edit") }} {{ t('letters.write') }}</button>
+    </div>
+    <ul class="list" id="letter-list"></ul>
+  </section>
+  <div>
+    <section class="card diary-entry" id="letter-editor" aria-labelledby="letter-editor-title" hidden>
+      <h2 id="letter-editor-title">{{ t('letters.draft') }}</h2>
+      <form id="letter-form" novalidate>
+        <div class="field"><label for="letter-envelope">{{ t('letters.envelope') }}</label><input class="input" type="text" id="letter-envelope" name="envelope_title" maxlength="200" required dir="auto" autocomplete="off" placeholder="{{ t('letters.envelopePlaceholder') }}"></div>
+        <p class="helptext small">{{ t('letters.envelopeHelp') }}</p>
+        <div class="field"><label for="letter-body">{{ t('letters.text') }}</label><textarea id="letter-body" name="body" rows="10" dir="auto"></textarea></div>
+        <div class="field-row">
+          <div class="field"><label for="letter-date">{{ t('letters.openDate') }}</label><input class="input" type="date" id="letter-date" name="open_date" required></div>
+          <div class="field"><label for="letter-tz">{{ t('letters.timezone') }}</label><input class="input" type="text" id="letter-tz" name="timezone" list="letter-tz-list" value="{{ site_tz }}" autocomplete="off"><datalist id="letter-tz-list"></datalist></div>
+        </div>
+        <p class="form-error" role="alert"></p>
+        <div class="dialog-actions" style="justify-content:flex-start;flex-wrap:wrap">
+          <button type="submit" class="btn ghost">{{ t('letters.saveDraft') }}</button>
+          <button type="button" class="btn" id="letter-seal">{{ t('letters.seal') }}</button>
+          <span id="letter-delete-slot"></span>
+          <button type="button" class="btn ghost small" id="letter-close">{{ t('common.close') }}</button>
+        </div>
+        <p class="small muted" id="letter-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+    <section class="card diary-entry" id="letter-reader" aria-labelledby="letter-reader-title" hidden>
+      <h2 id="letter-reader-title" dir="auto"></h2>
+      <p class="small muted" id="letter-reader-meta"></p>
+      <div class="entry-text" id="letter-reader-body" dir="auto"></div>
+      <div class="dialog-actions" style="justify-content:flex-start"><button type="button" class="btn ghost" id="letter-reader-close">{{ t('common.close') }}</button></div>
+    </section>
+    <section class="card" id="letter-empty-side">
+      <p class="muted" style="margin:0">{{ t('letters.howItWorks') }}</p>
+    </section>
+  </div>
+</div>
+<dialog id="seal-dialog" aria-labelledby="seal-dialog-title">
+  <h2 id="seal-dialog-title">{{ t('letters.sealTitle') }}</h2>
+  <p id="seal-dialog-date" class="entry-text"></p>
+  <p>{{ t('letters.sealWarning') }}</p>
+  <p class="form-error" role="alert" id="seal-error"></p>
+  <div class="dialog-actions">
+    <button type="button" class="btn ghost" data-close>{{ t('common.cancel') }}</button>
+    <button type="button" class="btn" id="seal-ok">{{ t('letters.sealConfirm') }}</button>
+  </div>
+</dialog>
+{% endblock %}
+{% block page_scripts %}<script type="module" src="/static/js/letters.js?v={{ static_version() }}"></script>{% endblock %}

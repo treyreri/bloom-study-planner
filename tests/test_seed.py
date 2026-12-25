@@ -42,12 +42,10 @@ def test_demo_user_has_data_around_today(db):
     assert user.profile.display_name == "Алиса"
 
 
-def test_demo_photo_earns_photo_frame(db):
-    """One demo diary entry has a generated photo → «Первое фото в дневнике» and the photo frame."""
+def test_demo_photo(db):
+    """One demo diary entry has a generated photo; a re-run keeps one file and one row."""
     from app.core.config import settings
     from app.models.journal import JournalPhoto
-    from app.models.user import User
-    from app.models.worlds import Decor, UserDecor
     from scripts.seed_demo import DEMO_PHOTO
 
     load_reference(db)
@@ -56,10 +54,6 @@ def test_demo_photo_earns_photo_frame(db):
     paths = db.scalars(select(JournalPhoto.image_path)).all()
     assert paths == [DEMO_PHOTO]
     assert (settings.MEDIA_DIR / DEMO_PHOTO).read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
-    user = db.scalar(select(User).where(User.username == "demo"))
-    frames = db.scalars(select(UserDecor).join(Decor).where(
-        UserDecor.user_id == user.id, Decor.code == "photo-frame")).all()  # fmt: skip
-    assert len(frames) == 1
 
 
 def test_demo_login_works(client, db):
@@ -80,3 +74,66 @@ def test_real_user_called_demo_is_not_touched(db):
     with pytest.raises(SystemExit):
         load_demo_user(db, today=TODAY)
     assert db.scalar(select(User).where(User.username == "demo")).email == "real@example.com"
+
+
+def _demo_client(client, db):
+    load_reference(db)
+    load_demo_user(db, today=TODAY)
+    response = client.post(
+        "/api/v1/auth/login", data={"username": "demo", "password": "bloom-demo-2026"}
+    )
+    assert response.status_code == 200
+    return client
+
+
+def test_demo_has_v5_study_data(client, db):
+    """§7: two applications, two classes sharing a thing, a long-term goal."""
+    from datetime import timedelta
+
+    demo = _demo_client(client, db)
+    apps = demo.get("/api/v1/applications/").json()
+    assert len(apps) == 2 and {a["program"] for a in apps} == {"Computer Science", "Data Science"}
+    assert (apps[0]["ready_count"], apps[0]["total"]) == (2, 4)
+    monday = TODAY - timedelta(days=TODAY.weekday())
+    bag = demo.get(f"/api/v1/bag/{monday.isoformat()}").json()
+    laptop = [i for i in bag["items"] if i["key"] == "ноутбук"]
+    assert len(laptop) == 1 and {s["name"] for s in laptop[0]["subjects"]} == {"SQL", "Python"}
+    long_goals = demo.get("/api/v1/goals/", params={"long_term": True}).json()
+    titles = {g["title"]: g for g in long_goals}
+    assert titles["Арабский до C1 за два года"]["milestones_total"] == 5
+    assert titles["Прочитать 24 книги за год"]["progress"] == 38  # 9 of 24
+
+
+def test_demo_has_terms_and_dictionaries(client, db):
+    """§7: Python and Django topics, two dictionaries (one word with two meanings)."""
+    demo = _demo_client(client, db)
+    topics = {t["title"]: t for t in demo.get("/api/v1/topics/").json()}
+    assert {"Python", "Django"} <= set(topics) and topics["Django"]["term_count"] == 4
+    middleware = demo.get("/api/v1/terms/", params={"q": "Middleware"}).json()[0]
+    assert "    def __call__(self, request):" in middleware["code"]
+    languages = {lang["name"]: lang for lang in demo.get("/api/v1/languages/").json()}
+    assert set(languages) == {"Корейский", "Французский"}
+    pear = demo.get("/api/v1/words/", params={"q": "배"}).json()
+    assert {w["translation"] for w in pear if w["expression"] == "배"} == {"груша", "живот"}
+
+
+def test_demo_has_prompts_letters_and_writing(client, db):
+    """§7: Writing prompts (5 per genre in EN/FR/KO), a test letter and one whose date passed."""
+    from collections import Counter
+
+    from sqlalchemy import select
+
+    from app.models.writing import Prompt
+
+    demo = _demo_client(client, db)
+    shared = db.scalars(select(Prompt).where(Prompt.owner_id.is_(None))).all()
+    counts = Counter((p.locale, p.genre) for p in shared)
+    assert len(counts) == 15 and set(counts.values()) == {5}
+    load_reference(db)  # idempotent
+    assert len(db.scalars(select(Prompt)).all()) == 75
+    letters = {x["envelope_title"]: x for x in demo.get("/api/v1/letters/").json()}
+    assert letters["Первое лето после школы"]["status"] == "sealed"
+    assert letters["Первое лето после школы"]["unlock_at"].startswith("2027-06-16T19:00:00")
+    assert letters["Перед первым экзаменом"]["status"] == "ready"
+    entries = demo.get("/api/v1/writing/").json()
+    assert {e["status"] for e in entries} == {"draft", "done"}

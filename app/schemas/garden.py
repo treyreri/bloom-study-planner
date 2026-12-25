@@ -33,3 +33,16 @@ class MonthGarden(BaseModel):
     flower: str | None
     sprite: str | None
     is_final: bool
+
+
+class Bouquet(BaseModel):
+    """A fixed bouquet: an ended month with its final stage and the flower that grew."""
+
+    month_id: int
+    year: int
+    month: int
+    title: str
+    stage: Stage
+    flower: str | None
+    sprite: str | None
+    percent: int

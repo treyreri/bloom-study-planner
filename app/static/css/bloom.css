@@ -697,8 +697,8 @@ dialog::backdrop { background: rgba(60, 20, 30, .35); }
 .notif-menu .empty-state { padding: 12px 8px 6px; }
 
 /* ==========================================================================
-   Additions for the features of spec v4.x (journal, goals, routines, garden worlds,
-   achievements, Starlight Valley…). Everything above is the old React app's CSS, unchanged
+   Additions for the features of the spec (journal, goals, routines, learning sections,
+   letters…). Everything above is the old React app's CSS, unchanged
    except for the filled checkbox heart. New features use the same old fonts.
    ========================================================================== */
 :root {
@@ -709,8 +709,7 @@ dialog::backdrop { background: rgba(60, 20, 30, .35); }
   --pollen-soft: #F8D57E; --lavender: #C9B3F2; --lilac-light: #EBDDFB; --mint: #9FE8D4;
   --pearl: #FBF4F8; --star: #FFC97A; --cosmos: #C979E0; --cosmos-dark: #A24FC4;
   --petal-shade: #E9DDEE; --mauve: #B08AB0; --stem: #6F9E5A;
-  --sky-deep: #6E5878; --sky-mid: #846F95; --sky: #9D8AAE; --sky-mist: #B9A8C9;
-  --sky-glow: #F4DCE8; --haze: #D2BFDC; --glow: #FFF1B8; --waterfall: #CDEFF5;
+  --glow: #FFF1B8;
   /* the spec 6.3 font roles map to the old handwritten font (user decision) */
   --font-heading: var(--font-hand); --font-logo: var(--font-hand); --font-accent: var(--font-hand);
   --font-card: var(--font-hand); --font-body: var(--font-hand);
@@ -906,153 +905,14 @@ input, textarea { cursor: text; }
 .reset-task .grow { flex: 1 1 220px; }
 .reset-task-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 .routine-actions .icon-btn { margin-left: auto; }
-.world-tabs { margin-bottom: 12px; }
-.chip.locked { border-style: dashed; color: var(--text-3); }
-.world-layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 16px; align-items: start; }
-.world-scene { position: relative; aspect-ratio: 2 / 1; border-radius: 22px; overflow: hidden; border: 2px solid var(--border);
-  background: linear-gradient(#FFE3EA, #FFF5F7 60%); user-select: none; touch-action: none; }
-.world-scene .sky-light { position: absolute; top: 9%; right: 9%; width: 12%; aspect-ratio: 1; border-radius: 50%; background: #FFE49B; box-shadow: 0 0 0 8px rgba(255, 228, 155, .35); }
-.world-scene .hill { position: absolute; left: -10%; right: -10%; bottom: -38%; height: 70%; border-radius: 50%; background: #9CC46A; box-shadow: inset 0 10px 0 #B8DC86; }
-.world-scene .scene-title { position: absolute; left: 4%; top: 5%; margin: 0; padding: 4px 12px; border-radius: 999px; background: rgba(255, 255, 255, .75); font-size: 1rem; }
-.world-scene .scene-flowers { position: absolute; left: 6%; right: 6%; bottom: 6%; display: flex; justify-content: space-around; }
-.world-scene .scene-bouquets { position: absolute; left: 4%; right: 4%; bottom: 14%; display: flex; justify-content: center; gap: 4%; }
-.world-scene .scene-bouquets figure { margin: 0; text-align: center; }
-.capsule-label { display: inline-block; font-size: .7rem; padding: 1px 8px; border-radius: 999px; background: #fff; border: 1px solid var(--border); }
-.world-sakura-alley { background: linear-gradient(#FCD3DE, #FFF5F7 65%); }
-.world-sakura-alley .hill { background: #F9B8CC; box-shadow: inset 0 10px 0 #FCD3DE; }
-.world-pearl-lagoon { background: linear-gradient(#D4F4F6, #FBF4F8 60%); }
-.world-pearl-lagoon .hill { background: #A8DDF0; box-shadow: inset 0 10px 0 #D4F4F6; }
-.world-moon-garden { background: linear-gradient(#7B6BD9, #C9B3F2 70%); }
-.world-moon-garden .sky-light { background: #FBF4F8; box-shadow: -10px 0 0 0 #7B6BD9 inset, 0 0 0 8px rgba(251, 244, 248, .25); }
-.world-moon-garden .hill { background: #8A7FD6; box-shadow: inset 0 10px 0 #C9B3F2; }
-.world-scene::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .7;
-  background-image: radial-gradient(circle, var(--particle, #F9B8CC) 2px, transparent 3px); background-size: 70px 60px; animation: drift 14s linear infinite; }
-.world-scene.season-winter { --particle: #FFFFFF; }
-.world-scene.season-autumn { --particle: #F6C33B; }
-.world-scene.season-summer { --particle: #FFE49B; }
-@keyframes drift { from { background-position: 0 0; } to { background-position: 70px 120px; } }
-.world-scene.locked { filter: grayscale(.6); display: grid; place-items: center; }
-.world-scene.locked .locked-note { position: relative; z-index: 1; text-align: center; background: rgba(255, 255, 255, .85); border: 2px dashed var(--border); border-radius: 18px; padding: 14px 20px; max-width: 80%; }
-.placed-decor { position: absolute; transform: translate(-50%, -50%); background: none; border: 0; padding: 0; cursor: grab; z-index: 2; }
-.placed-decor.dragging { cursor: grabbing; filter: drop-shadow(0 6px 4px rgba(107, 45, 92, .3)); }
-.placed-decor:focus-visible { outline: 3px solid var(--accent); border-radius: 8px; }
-.placed-decor.jump { animation: dolphin-jump .9s ease; }
-@keyframes dolphin-jump { 0%, 100% { transform: translate(-50%, -50%); } 45% { transform: translate(-50%, -120%) rotate(-12deg); } }
-.memory-grid, .decor-grid, .achievement-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
-.decor-grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
-.memory-card, .decor-card, .achievement { border: 2px solid var(--border); border-radius: 18px; padding: 12px 14px; background: var(--card, #fff); }
-.decor-card { text-align: center; display: grid; justify-items: center; gap: 4px; }
-.decor-card h3, .achievement h3 { margin: 4px 0; }
-.decor-card.missing, .achievement:not(.earned) { opacity: .75; border-style: dashed; }
-.decor-card.missing img, .collection-item.missing img, .achievement:not(.earned) > img { filter: grayscale(1) opacity(.55); }
-.achievement { display: flex; gap: 12px; align-items: flex-start; }
-.achievement.earned { border-color: var(--accent); }
-.achievement p { margin: 2px 0 4px; }
-.collection h3 { margin: 10px 0 4px; font-size: 1rem; }
-.collection-row { display: flex; gap: 10px; flex-wrap: wrap; }
-.achievement-row { display: flex; gap: 12px; flex-wrap: wrap; }
-.achievement-badge { margin: 0; display: flex; gap: 8px; align-items: center; padding: 8px 12px; border: 2px solid var(--border); border-radius: 16px; background: var(--card, #fff); }
-.achievement-badge figcaption { display: grid; }
-@media (max-width: 900px) {
-  .world-layout { grid-template-columns: 1fr; }
-}
-@media (max-width: 640px) {
-  .world-scene { aspect-ratio: 4 / 3; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .world-scene::after, .placed-decor.jump { animation: none; }
-}
-.landing-worlds { justify-content: center; margin: 8px 0 14px; }
 .garden-scene .petals { position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(circle, #F9B8CC 2px, transparent 3px); background-size: 80px 70px; animation: drift 16s linear infinite; opacity: .8; }
-.garden-scene.world-sakura-alley { background: linear-gradient(#FCD3DE, #FFF5F7); }
-.garden-scene.world-pearl-lagoon { background: linear-gradient(#D4F4F6, #FBF4F8); }
-.garden-scene.world-pearl-lagoon .hill { background: #A8DDF0; }
-.garden-scene.world-moon-garden { background: linear-gradient(#7B6BD9, #C9B3F2); }
-.garden-scene.world-moon-garden .hill { background: #8A7FD6; }
-.garden-scene.is-locked > :not(.scene-lock):not(.hill) { filter: grayscale(1) opacity(.35); }
-.scene-lock { position: absolute; z-index: 3; top: 50%; left: 50%; transform: translate(-50%, -50%); display: grid; gap: 4px; text-align: center;
-  background: rgba(255, 255, 255, .9); border: 2px dashed var(--border); border-radius: 18px; padding: 12px 18px; }
+@keyframes drift { from { background-position: 0 0; } to { background-position: 70px 120px; } }
 .scene-decor { position: relative; z-index: 1; }
 .decor-moon { align-self: flex-start; }
-.landing-progress { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
-.landing-progress li { display: grid; justify-items: center; gap: 2px; background: #fff; border: 2px solid var(--border); border-radius: 18px; padding: 10px; }
-.landing-progress strong { font-size: 1.4rem; color: var(--accent-dark); }
-.landing-progress span { font-size: 14px; color: var(--text-2); }
 .collection-title { text-align: center; margin: 22px 0 8px; }
 .landing-collection { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
 .collection-bouquet { margin: 0; display: grid; justify-items: center; gap: 4px; }
 .collection-bouquet figcaption { font-size: 13px; background: #fff; border-radius: 999px; padding: 1px 10px; border: 1px solid var(--border); }
-.memory-card .routine-actions .input { flex: 1 1 100%; width: 100%; min-width: 0; max-width: 100%; }
-.valley-streak { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-bottom: 18px; }
-.valley-streak-number { margin: 0; }
-.valley-streak-number strong { font-size: 2rem; color: var(--accent-dark); font-family: var(--font-heading); }
-.valley-month { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; max-width: 280px; }
-.valley-month li { width: 14px; height: 14px; border-radius: 4px; background: var(--haze); opacity: .45; }
-.valley-month li.on { background: var(--star); opacity: 1; box-shadow: inset 0 0 0 2px var(--glow); }
-.valley-map-wrap { border-radius: 22px; overflow: hidden; border: 2px solid var(--sky-mid); margin-bottom: 10px; }
-.valley-sky { position: relative; aspect-ratio: 16 / 9; min-height: 300px;
-  background: linear-gradient(180deg, var(--sky-deep) 0%, var(--sky-mid) 40%, var(--sky) 72%, var(--sky-mist) 100%); }
-.valley-star { position: absolute; width: 6px; height: 6px; background: var(--glow); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
-.valley-island { position: absolute; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 4px; text-align: center; color: #fff; text-decoration: none; width: clamp(96px, 20%, 170px); }
-.valley-island.open img { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 14px; border: 3px solid var(--sky-glow); background: var(--sky); box-shadow: 0 6px 0 rgba(110, 88, 120, .45); }
-.valley-island.open:hover img, .valley-island.open:focus-visible img { border-color: var(--glow); }
-.island-label { font-weight: 700; font-size: 14px; background: rgba(110, 88, 120, .75); border-radius: 999px; padding: 2px 10px; }
-.island-hint { font-size: 12px; color: var(--sky-glow); }
-.valley-silhouette { display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; border: 3px dashed var(--haze); color: var(--haze); font-weight: 700; font-size: 1.4rem; background: rgba(210, 191, 220, .12); }
-.valley-silhouette.big { max-width: 260px; margin: 0 auto 12px; font-size: 2rem; }
-.valley-closed-note { position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); display: grid; gap: 2px; text-align: center; background: rgba(110, 88, 120, .8); color: #fff; padding: 8px 16px; border-radius: 16px; }
-.valley-locked { text-align: center; max-width: 520px; margin: 0 auto; }
-.valley-celebration { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: rgba(110, 88, 120, .55); overflow: hidden; }
-.valley-celebration[hidden] { display: none; }
-.valley-celebration-card { position: relative; z-index: 1; background: var(--sky-deep); color: #fff; border: 3px solid var(--sky-glow); border-radius: 24px; padding: 24px 28px; text-align: center; max-width: min(420px, 90vw); }
-.valley-celebration-card h2 { color: var(--glow); }
-.star-confetti { position: absolute; top: -20px; width: 14px; height: 14px; background: var(--glow); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: star-fall linear forwards; }
-@keyframes star-fall { to { transform: translateY(110vh) rotate(360deg); opacity: .6; } }
-.valley-scene { position: relative; aspect-ratio: 16 / 9; border-radius: 22px; overflow: hidden; border: 2px solid var(--sky-mid); background: var(--sky); cursor: crosshair; }
-.valley-bg { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
-.valley-object { position: absolute; transform: translate(-50%, -50%); background: none; border: 0; padding: 0; cursor: pointer; z-index: 2; }
-.valley-object img { width: clamp(32px, 9vw, 56px); height: auto; }
-.valley-object.kind-interactive.on img { filter: drop-shadow(0 0 8px var(--glow)) brightness(1.12); }
-.valley-object.kind-secret img { filter: drop-shadow(0 0 6px var(--glow)); }
-.decor-spot-ring { display: block; width: clamp(36px, 9vw, 56px); aspect-ratio: 1; border: 3px dashed var(--glow); border-radius: 50%; background: rgba(255, 241, 184, .15); }
-.valley-scene .placed-decor img { width: clamp(32px, 9vw, 48px); height: auto; }
-.explore-ring { position: absolute; width: 28px; height: 28px; transform: translate(-50%, -50%); border: 2px solid var(--glow); border-radius: 50%; pointer-events: none; animation: explore 0.7s ease-out forwards; }
-@keyframes explore { from { opacity: 1; transform: translate(-50%, -50%) scale(.4); } to { opacity: 0; transform: translate(-50%, -50%) scale(1.6); } }
-.valley-bubble { min-height: 1.6em; margin: 10px 0 4px; padding: 8px 14px; border-radius: 16px; background: var(--sky-glow); color: var(--sky-deep); font-weight: 600; }
-.valley-bubble:empty { visibility: hidden; }
-.valley-waterfall { display: none; }
-.territory-first-arrival .valley-waterfall { display: block; position: absolute; left: 78.6%; top: 65%; width: 4.5%; height: 35%; pointer-events: none; opacity: .55;
-  background: repeating-linear-gradient(180deg, var(--waterfall) 0 6px, rgba(205, 239, 245, .55) 6px 12px); }
-.valley-today .valley-streak-number strong { font-size: 1.6rem; }
-.landing-valley { background: var(--sky-deep); color: #fff; border-radius: 28px; padding: 36px clamp(18px, 4vw, 40px); margin: 24px 0; }
-.landing-valley h2 { color: var(--glow); }
-.valley-intro { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; }
-.valley-intro > div:first-child { flex: 1 1 380px; }
-.valley-counter { display: flex; align-items: center; gap: 12px; background: var(--sky-mid); border-radius: 20px; padding: 12px 18px; }
-.valley-counter strong { display: block; font-size: 2.2rem; color: var(--glow); line-height: 1; }
-.valley-counter span { color: var(--sky-glow); }
-.valley-territories { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
-.valley-territory { display: grid; justify-items: center; gap: 6px; text-align: center; border-radius: 18px; padding: 12px; }
-.valley-territory.open { background: var(--sky); }
-.valley-territory.locked { border: 3px dashed var(--haze); color: var(--haze); }
-.valley-territory .valley-thumb { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 10px; }
-.valley-territory span { font-size: 14px; }
-@media (prefers-reduced-motion: no-preference) {
-  .valley-star { animation: twinkle 2.4s ease-in-out infinite; }
-  .valley-island.open { animation: island-bob 5s ease-in-out infinite; }
-  .valley-object.kind-creature { animation: island-bob 3.6s ease-in-out infinite; }
-  .valley-object.react img { animation: creature-hop .5s ease-out; }
-  .territory-first-arrival .valley-waterfall { animation: waterfall .8s steps(2) infinite; }
-  .valley-object.object-glow-flower img, .valley-object.kind-secret img { animation: twinkle 2.8s ease-in-out infinite; }
-}
-@keyframes twinkle { 50% { opacity: .45; } }
-@keyframes island-bob { 50% { transform: translate(-50%, calc(-50% - 6px)); } }
-@keyframes creature-hop { 40% { transform: translateY(-12px) scale(1.08); } }
-@keyframes waterfall { to { background-position: 0 12px; } }
-@media (max-width: 640px) {
-  .valley-sky { aspect-ratio: auto; min-height: 420px; }
-  .valley-island { width: 110px; }
-}
 
 /* Parity: journal entries sit on the same lined notebook paper as the old weekly reflections */
 .entry-card.diary-entry { border: 0; border-left: 6px solid var(--soft-pink); box-shadow: var(--shadow); margin-bottom: 0;

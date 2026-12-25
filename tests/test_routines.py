@@ -3,7 +3,6 @@
 from sqlalchemy import select
 
 from app.models.habits import HabitCheck
-from app.services import events
 
 API = "/api/v1"
 
@@ -47,15 +46,6 @@ def test_step_linked_to_habit_creates_check(client, db, headers_a):
     assert client.get(f"{API}/routines/{routine['id']}", headers=headers_a).json()["done_today"]
     # a second call removes the step's mark
     assert client.post(url, headers=headers_a).json()["checked"] is False
-
-
-def test_step_check_emits_routine_event(client, headers_a, monkeypatch):
-    seen = []
-    monkeypatch.setattr(events, "_handlers", [lambda db, user, e: seen.append(e) or []])
-    routine = make_routine(client, headers_a, [{"title": "Шаг"}])
-    client.post(f"{API}/routines/{routine['id']}/steps/{routine['steps'][0]['id']}/check",
-                headers=headers_a)  # fmt: skip
-    assert seen == ["routine"]
 
 
 def test_unknown_step_is_404(client, headers_a):

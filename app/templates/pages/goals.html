@@ -15,6 +15,16 @@
         <div class="field"><label for="goal-start">{{ t('goals.start') }}</label><input class="input" type="date" id="goal-start" name="start_date"></div>
         <div class="field"><label for="goal-due">{{ t('goals.due') }}</label><input class="input" type="date" id="goal-due" name="due_date"></div>
       </div>
+      <label style="display:flex;gap:8px;align-items:center;color:var(--text)"><input type="checkbox" style="width:auto;min-height:0" id="goal-long" name="long_term" value="1"> {{ t('goals.longTermCheck') }}</label>
+      <div role="group" aria-labelledby="goal-measurable-title" style="margin-top:10px">
+        <p class="muted small" id="goal-measurable-title" style="margin:0 0 4px">{{ t('goals.measurable') }}</p>
+        <div class="field-row">
+          <div class="field"><label for="goal-initial">{{ t('goals.initial') }}</label><input class="input" type="number" step="any" id="goal-initial" name="initial"></div>
+          <div class="field"><label for="goal-target">{{ t('goals.target') }}</label><input class="input" type="number" step="any" id="goal-target" name="target"></div>
+          <div class="field"><label for="goal-unit">{{ t('goals.unit') }}</label><input class="input" type="text" id="goal-unit" name="unit" maxlength="30"></div>
+        </div>
+        <p class="helptext small">{{ t('goals.measurableHelp') }}</p>
+      </div>
       <p class="form-error" role="alert"></p>
       <button type="submit" class="btn">{{ t('goals.create') }}</button>
     </form>
@@ -25,6 +35,7 @@
       <div class="chips" role="group" aria-label="{{ t('goals.status') }}">
         <button type="button" class="chip" data-status="active" aria-pressed="true">{{ t('goals.active') }}</button>
         <button type="button" class="chip" data-status="done" aria-pressed="false">{{ t('goals.done') }}</button>
+        <button type="button" class="chip" data-status="long" aria-pressed="false">{{ t('goals.longTerm') }}</button>
       </div>
     </div>
     <div id="goal-list"></div>

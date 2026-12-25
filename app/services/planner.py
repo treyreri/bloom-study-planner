@@ -21,7 +21,7 @@ from app.schemas.planner import (
     TaskFilters,
     TaskUpdate,
 )
-from app.services import events, garden
+from app.services import garden
 from app.services.common import check_related, conflict, patch_values
 
 TASKS_PER_PAGE = 20
@@ -274,8 +274,6 @@ def toggle_task(db: Session, task: Task) -> Task:
     _set_done(task, not task.is_done)
     db.commit()
     db.refresh(task)
-    if task.is_done:
-        events.emit(db, task.user, "task")
     return task
 
 

@@ -112,7 +112,7 @@ def test_reference_data_in_english(logged_in, reference):
     logged_in.cookies.set("lang", "en")
     assert logged_in.get("/api/v1/flowers/").json()[0]["title"] == "Sakura"
     html = logged_in.get("/").text
-    assert "Sakura alley" in html and "Garden worlds" in html
+    assert "Sakura" in html and "Bouquet collection" in html
 
 
 def test_every_server_error_has_an_english_text():
@@ -133,9 +133,7 @@ def test_every_server_error_has_an_english_text():
     try:
         assert server_message("Не найдено.") == "Not found."
         assert server_message("Не больше 3 фокус-целей.") == "No more than 3 focus goals."
-        assert ref_text("Ещё 13 дней — и откроется Moonlit Observatory 🌟") == (
-            "13 more days — and Moonlit Observatory opens 🌟"
-        )
+        assert ref_text("Сакура") == "Sakura"
     finally:
         current_lang.reset(token)
 
