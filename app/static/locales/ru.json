@@ -667,7 +667,11 @@
     "secrets_found_one": "{{count}} найденный секрет",
     "secrets_found_few": "{{count}} найденных секрета",
     "secrets_found_many": "{{count}} найденных секретов",
-    "secrets_found_other": "{{count}} найденных секретов"
+    "secrets_found_other": "{{count}} найденных секретов",
+    "journal_photo_entries_one": "{{count}} запись с фото",
+    "journal_photo_entries_few": "{{count}} записи с фото",
+    "journal_photo_entries_many": "{{count}} записей с фото",
+    "journal_photo_entries_other": "{{count}} записей с фото"
   },
   "landing": {
     "openPlanner": "Открыть планер",

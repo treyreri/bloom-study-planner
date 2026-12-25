@@ -23,7 +23,9 @@ milestones = APIRouter(prefix="/milestones", tags=["goals"])
 
 @router.get("/", response_model=list[GoalRead], summary="Цели с прогрессом")
 def list_goals(
-    user: CurrentUser, db: DbSession, status_: Annotated[GoalStatus | None, Query(alias="status")] = None
+    user: CurrentUser,
+    db: DbSession,
+    status_: Annotated[GoalStatus | None, Query(alias="status")] = None,
 ):
     return goals.list_goals(db, user, status_)
 

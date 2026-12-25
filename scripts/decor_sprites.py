@@ -186,8 +186,63 @@ def crystal_heart() -> Grid:
     return g
 
 
+def photo_frame() -> Grid:
+    """Memory decor of spec 3.18: a pink frame with a tiny garden photo, a bow and a stand."""
+    g: Grid = {}
+    blob(g, polygon([(13, 26), (19, 26), (21, 30), (11, 30)]), C["blossom-line"], C["outline"])
+    blob(g, rect(5, 6, 26, 26), C["soft-pink"], C["outline"])
+    dots(g, [(x, 7) for x in range(6, 26)] + [(6, y) for y in range(8, 26)], C["blossom"])
+    photo = rect(9, 10, 22, 22)
+    dots(g, photo, C["sky-blue"])
+    dots(g, {c for c in ellipse(13, 24, 9, 6) if c in photo}, C["mint"])  # hill
+    dots(g, {c for c in ellipse(22, 25, 7, 5) if c in photo}, C["leaf"])
+    blob(g, ellipse(19.5, 13.5, 2, 2), C["glow"], None)  # sun
+    dots(g, [(11, 12), (12, 12), (14, 11)], C["pearl"])  # cloud
+    for x, y, color in ((12, 18, C["blossom"]), (16, 19, C["lavender"]), (14, 20, C["sakura"])):
+        g[(x, y)] = color  # little flowers on the hill
+        g[(x, y + 1)] = C["leaf-dark"]
+    dots(g, [(x, 9) for x in range(9, 23)] + [(8, y) for y in range(10, 23)], C["blossom-line"])
+    blob(g, polygon([(10, 2), (16, 5), (10, 8)]), C["accent"], C["outline-raspberry"])  # bow
+    blob(g, polygon([(22, 2), (16, 5), (22, 8)]), C["accent"], C["outline-raspberry"])
+    blob(g, ellipse(16, 5, 1.6, 1.6), C["pearl-pink"], None)
+    return g
+
+
+def memory_tree() -> Grid:
+    """Memory decor of spec 3.18: a blossom tree with polaroids hanging from its branches."""
+    g: Grid = {}
+    dots(g, [(x, 30) for x in range(4, 28)], C["leaf"])  # grass
+    dots(g, [(x, 31) for x in range(6, 26)], C["leaf-dark"])
+    trunk = polygon([(12, 31), (14.5, 26), (15, 17), (17.5, 17), (17.5, 26), (21, 31)])
+    trunk |= polygon([(15, 21), (6, 14), (7, 12.5), (16, 19)])  # left branch
+    trunk |= polygon([(17, 20), (26, 13), (27, 14.5), (17.5, 22)])  # right branch
+    blob(g, trunk, C["mauve"], C["outline"])
+    dots(g, [(16, y) for y in range(18, 29)], C["haze"])  # light on the trunk
+    clusters = ((9, 10, 4.5, 4), (16, 7, 6, 5), (23, 10, 4.5, 4), (12, 13, 4, 3.5),
+                (20, 13, 4, 3.5), (16, 3.5, 3.5, 2.5))  # fmt: skip
+    crown: Cells = set()
+    for cx, cy, rx, ry in clusters:
+        crown |= ellipse(cx, cy, rx, ry)
+    blob(g, crown, C["soft-pink"], C["blossom-line"])
+    for cx, cy, rx, ry in clusters:  # light upper-left part of every cluster, sakura highlight
+        for cell in ellipse(cx - 0.8, cy - 0.8, rx - 1.2, ry - 1.2):
+            g[cell] = C["blossom"]
+        g[(round(cx - rx / 2), round(cy - ry / 2))] = C["sakura"]
+    for x, y in ((5, 16), (25, 17)):  # polaroids on threads from the branch ends
+        g[(x + 1, y - 1)] = C["outline"]
+        g[(x + 1, y - 2)] = C["outline"]
+        blob(g, rect(x, y, x + 3, y + 4), C["pearl"], C["blossom-line"])
+        dots(g, [(x + 1, y + 1), (x + 2, y + 1)], C["sky-blue"])
+        dots(g, [(x + 1, y + 2), (x + 2, y + 2)], C["mint"])
+    for x, y in ((13, 6), (19, 10)):  # two little hearts in the crown
+        dots(g, [(x, y), (x + 2, y), (x, y + 1), (x + 1, y + 1), (x + 2, y + 1), (x + 1, y + 2)],
+             C["accent"])  # fmt: skip
+    dots(g, [(9, 27), (24, 28), (22, 26)], C["blossom"])  # fallen petals
+    return g
+
+
 DECOR = {
     "water-lily": water_lily, "pearl-shell": pearl_shell, "gummy-bear": gummy_bear,
     "dolphin": dolphin, "opal-shell": opal_shell, "star-jar": star_jar,
-    "crystal-heart": crystal_heart,
+    "crystal-heart": crystal_heart, "photo-frame": photo_frame, "memory-tree": memory_tree,
 }  # fmt: skip

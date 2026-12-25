@@ -169,7 +169,7 @@ export function loading(text = null) {
  * Empty state as in the old app: a big pixel icon + text. Old pages pass an original icon name
  * (cloud, watering…); new spec sections may pass a pixel sprite name (penguin, pearl-shell…).
  */
-const SPRITES = new Set(['penguin', 'pearl-shell', 'opal-shell', 'gamepad', 'star-jar', 'crystal-heart', 'dolphin', 'water-lily', 'gummy-bear', 'moon-star', 'goals', 'wishlist', 'braindump', 'valley']);
+const SPRITES = new Set(['penguin', 'pearl-shell', 'opal-shell', 'gamepad', 'star-jar', 'crystal-heart', 'dolphin', 'water-lily', 'gummy-bear', 'moon-star', 'goals', 'wishlist', 'braindump', 'valley', 'photo-frame', 'memory-tree']);
 export function empty(text, iconName = 'cloud') {
   const art = SPRITES.has(iconName) ? sprite(`/static/img/pixel/${iconName}.svg`, 72) : icon(iconName);
   return el('div', { class: 'empty-state' }, el('span', { class: 'icon', 'aria-hidden': 'true' }, art), text);

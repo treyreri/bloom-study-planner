@@ -27,9 +27,7 @@ def read_reflection(reflection_id: int, user: CurrentUser, db: DbSession):
 
 
 @router.patch("/{reflection_id}", response_model=ReflectionRead, summary="Изменить рефлексию")
-def update_reflection(
-    reflection_id: int, data: ReflectionUpdate, user: CurrentUser, db: DbSession
-):
+def update_reflection(reflection_id: int, data: ReflectionUpdate, user: CurrentUser, db: DbSession):
     reflection = get_owned_or_404(db, WeeklyReflection, reflection_id, user)
     return diary.update_reflection(db, reflection, data)
 

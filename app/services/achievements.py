@@ -49,6 +49,14 @@ def _journal(db: Session, user: User) -> int:
     return _count(db, select(JournalEntry.id).where(JournalEntry.user_id == user.id))
 
 
+def _journal_photos(db: Session, user: User) -> int:
+    """Diary entries with at least one photo."""
+    query = select(JournalEntry.id).where(
+        JournalEntry.user_id == user.id, JournalEntry.photos.any()
+    )
+    return _count(db, query)
+
+
 def _achievements(db: Session, user: User) -> int:
     return _count(db, select(UserAchievement.id).where(UserAchievement.user_id == user.id))
 
@@ -88,6 +96,7 @@ def _evening_routines(db: Session, user: User) -> int:
 
 METRICS: dict[str, Metric] = {
     "bouquets": _bouquets, "full_bouquets": _full_bouquets, "journal_entries": _journal,
+    "journal_photo_entries": _journal_photos,
     "achievements": _achievements, "milestones_done": _milestones, "goals_done": _goals,
     "pomodoro_sessions": _pomodoro, "wishes": _wishes, "habit_streak": _habit_streak,
     "evening_routines": _evening_routines,
@@ -98,6 +107,7 @@ METRIC_LABELS = {
     "bouquets": ("собранный букет", "собранных букета", "собранных букетов"),
     "full_bouquets": ("полный букет", "полных букета", "полных букетов"),
     "journal_entries": ("запись в дневнике", "записи в дневнике", "записей в дневнике"),
+    "journal_photo_entries": ("запись с фото", "записи с фото", "записей с фото"),
     "achievements": ("достижение", "достижения", "достижений"),
     "milestones_done": ("пройденный этап цели", "пройденных этапа цели", "пройденных этапов цели"),
     "goals_done": ("достигнутая цель", "достигнутые цели", "достигнутых целей"),

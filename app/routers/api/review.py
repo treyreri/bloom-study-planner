@@ -14,9 +14,12 @@ router = APIRouter(tags=["review"])
 
 @router.get("/review", response_model=WeeklyReview, summary="Итоги недели: статистика за неделю")
 def weekly_review(
-    user: CurrentUser, db: DbSession,
-    week_start: Annotated[dt.date | None, Query(description="Любой день недели; по умолчанию — текущая")] = None,
-):  # fmt: skip
+    user: CurrentUser,
+    db: DbSession,
+    week_start: Annotated[
+        dt.date | None, Query(description="Любой день недели; по умолчанию — текущая")
+    ] = None,
+):
     return review.weekly_review(db, user, week_start)
 
 

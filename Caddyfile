@@ -1,0 +1,36 @@
+# Caddy in front of Mooni (docker-compose.prod.yml): automatic HTTPS from Let's Encrypt,
+# /static and /media straight from disk, everything else to the app.
+# Set MOONI_DOMAIN in .env; the placeholder below is used when it is empty. The domain's DNS must
+# point to this server and ports 80/443 must be open, then Caddy gets and renews the certificate itself.
+
+{$MOONI_DOMAIN:mooni.example.com} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	# app files: CSS, JS, sprites, locales (URLs carry ?v=<version>, so they can be cached)
+	handle_path /static/* {
+		root * /srv/static
+		header Cache-Control "public, max-age=604800"
+		file_server
+	}
+
+	# uploads: avatars, diary and wishlist photos (random file names)
+	handle_path /media/* {
+		root * /srv/media
+		header Cache-Control "public, max-age=86400"
+		file_server
+	}
+
+	handle {
+		request_body {
+			max_size 6MB
+		}
+		reverse_proxy web:8000
+	}
+}

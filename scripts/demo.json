@@ -332,7 +332,8 @@
         "tags": [
           "каникулы",
           "прогулка"
-        ]
+        ],
+        "photo": true
       },
       {
         "days_ago": 2,
@@ -647,6 +648,16 @@
       "code": "crystal-heart",
       "title": "Кристальное сердце",
       "kind": "regular"
+    },
+    {
+      "code": "photo-frame",
+      "title": "Фоторамка",
+      "kind": "memory"
+    },
+    {
+      "code": "memory-tree",
+      "title": "Дерево воспоминаний",
+      "kind": "memory"
     }
   ],
   "worlds": [
@@ -799,6 +810,18 @@
       "reward": "water-lily"
     },
     {
+      "code": "first-photo",
+      "title": "Первое фото в дневнике",
+      "description": "Запись в Memory Garden с фотографией.",
+      "icon": "/static/img/pixel/photo-frame.svg",
+      "category": "memory",
+      "rule": {
+        "metric": "journal_photo_entries",
+        "count": 1
+      },
+      "reward": "photo-frame"
+    },
+    {
       "code": "journal-10",
       "title": "10 записей в дневнике",
       "description": "Десять воспоминаний в Memory Garden.",
@@ -821,6 +844,18 @@
         "count": 20
       },
       "reward": "opal-shell"
+    },
+    {
+      "code": "journal-30",
+      "title": "30 записей в дневнике",
+      "description": "Тридцать воспоминаний в Memory Garden.",
+      "icon": "/static/img/pixel/memory-tree.svg",
+      "category": "memory",
+      "rule": {
+        "metric": "journal_entries",
+        "count": 30
+      },
+      "reward": "memory-tree"
     },
     {
       "code": "evening-7",

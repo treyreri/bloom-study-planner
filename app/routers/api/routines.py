@@ -52,8 +52,12 @@ def check_step(routine_id: int, step_id: int, user: CurrentUser, db: DbSession):
     return routines.check_step(db, user, routine, step_id)
 
 
-@router.post("/{routine_id}/to-tasks", response_model=RoutineTasks,
-             status_code=status.HTTP_201_CREATED, summary="Добавить шаги как задачи на дату")  # fmt: skip
+@router.post(
+    "/{routine_id}/to-tasks",
+    response_model=RoutineTasks,
+    status_code=status.HTTP_201_CREATED,
+    summary="Добавить шаги как задачи на дату",
+)
 def to_tasks(routine_id: int, data: RoutineToTasks, user: CurrentUser, db: DbSession):
     routine = get_owned_or_404(db, Routine, routine_id, user)
     return {"tasks": routines.to_tasks(db, user, routine, data)}

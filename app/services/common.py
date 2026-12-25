@@ -1,7 +1,5 @@
 """Helpers shared by the services: related-object checks and PATCH values."""
 
-from typing import TypeVar
-
 from fastapi import HTTPException, status
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
@@ -9,10 +7,8 @@ from sqlalchemy.orm import Session
 from app.core.database import Base
 from app.models.user import User
 
-ModelT = TypeVar("ModelT", bound=Base)
 
-
-def check_related(
+def check_related[ModelT: Base](
     db: Session, model: type[ModelT], obj_id: int | None, user: User, message: str
 ) -> ModelT | None:
     """A related object (subject_id, month_plan_id, …) must belong to the user, otherwise 400."""

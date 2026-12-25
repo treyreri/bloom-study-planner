@@ -27,7 +27,7 @@ from app.models.focus import FocusSession, FocusStatus, PomodoroSession
 from app.models.garden import STAGES, Flower, Season
 from app.models.goals import Goal, Milestone, MilestoneStatus
 from app.models.habits import Habit, HabitCheck
-from app.models.journal import JournalEntry, Tag
+from app.models.journal import JournalEntry, JournalPhoto, Tag
 from app.models.planner import MonthPlan, Priority, Quote, Task
 from app.models.routines import Routine, RoutineStep
 from app.models.study import Deadline, DeadlineKind, ScheduleSlot, Subject
@@ -53,6 +53,7 @@ from app.services import achievements, valley
 from app.services.garden import completion_percent, stage_for_percent
 
 DEMO_FILE = Path(__file__).with_name("demo.json")
+DEMO_PHOTO = "journal/demo-photo.png"  # fixed name: a re-run overwrites it, no orphan files
 
 
 def flower_sprite(code: str, stage: str) -> str:
@@ -182,6 +183,23 @@ def load_valley_reference(db: Session, data: dict) -> None:
                 obj.is_hidden = bool(o.get("hidden"))
                 obj.reward_decor_id = decors[o["reward"]].id if o.get("reward") else None
                 db.add(obj)
+
+
+def demo_photo() -> bytes:
+    """A 320×320 pixel «photo» for the demo diary: a sakura bouquet in the park."""
+    from scripts.build_sprites import C, bloom, png
+
+    scene = {(x, y): C["sky-blue"] if y < 22 else C["mint"] for x in range(32) for y in range(32)}
+    scene |= {(x, y): C["glow"] for x in range(24, 28) for y in range(3, 7)}  # sun
+    scene |= bloom("sakura")
+    scale = 10
+    big = {
+        (x * scale + i, y * scale + j): color
+        for (x, y), color in scene.items()
+        for i in range(scale)
+        for j in range(scale)
+    }
+    return png(big, 32 * scale)
 
 
 def _months_back(first: date, n: int) -> date:
@@ -394,16 +412,20 @@ def load_demo_user(db: Session, data: dict | None = None, today: date | None = N
             day = _years_back(day, item["years_ago"])
         for name in item["tags"]:
             tags.setdefault(name, Tag(user_id=user.id, name=name))
-        db.add(
-            JournalEntry(
-                user_id=user.id,
-                title=item["title"],
-                text=item["text"],
-                date=day,
-                mood=item["mood"],
-                tags=[tags[name] for name in item["tags"]],
-            )
+        entry = JournalEntry(
+            user_id=user.id,
+            title=item["title"],
+            text=item["text"],
+            date=day,
+            mood=item["mood"],
+            tags=[tags[name] for name in item["tags"]],
         )
+        if item.get("photo"):  # earns «Первое фото в дневнике» → the photo frame
+            target = settings.MEDIA_DIR / DEMO_PHOTO
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(demo_photo())
+            entry.photos = [JournalPhoto(image_path=DEMO_PHOTO)]
+        db.add(entry)
 
     for item in data.get("braindump", []):
         db.add(

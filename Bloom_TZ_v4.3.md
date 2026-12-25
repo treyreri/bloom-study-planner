@@ -32,7 +32,7 @@ Dec 8, 2026 · @Saidmumin Kholov
 | **v4.3.** «Помодоро» в интерфейсе — «Учебный таймер»; в коде, БД и API имена `pomodoro` не меняются | 3.7, 3.23, 6.2, 10 |
 | **v4.3.** Правила текстов интерфейса: нейтральный тон, без разговорных слов, термины по-русски; новые цвета текста `--text-2`, `--text-3` | 6.3, 6.8 |
 | **v4.3.** Подробная структура лендинга по макету | 6.2.1 |
-| **v4.3.** PostgreSQL 16 для разработки, тестов и продакшена (SQLite убран); локальный запуск через Docker Compose; отдельная тестовая БД | 4, 7, 8, 9 |
+| **v4.3.** PostgreSQL (сейчас 19, было 16) для разработки, тестов и продакшена (SQLite убран); локальный запуск через Docker Compose; отдельная тестовая БД | 4, 7, 8, 9 |
 | **v4.3.** Реплики пингвинчика и тексты после перерыва переписаны нейтрально | 3.22, 3.24.4 |
 
 Присланные картинки — референс стиля. Спрайты рисуются для проекта заново или берутся из источника с лицензией, разрешающей использование; источник и лицензия указываются в `README.md`.
@@ -318,7 +318,7 @@ Dec 8, 2026 · @Saidmumin Kholov
 
 ## 4. Модели базы данных
 
-Модели пишутся на **SQLAlchemy 2.0** (декларативный стиль `Mapped[...]` / `mapped_column`), миграции — через **Alembic**. База данных — **PostgreSQL 16** (драйвер `psycopg` 3). Все таблицы имеют `id` (int, PK). Даты и время с часовым поясом хранятся как `DateTime(timezone=True)` (`timestamptz`) в UTC; JSON-поля (`focus_goals`, `unlock_rule`, `rule`, `state`) — `JSONB`. Уникальность задаётся `UniqueConstraint`, связи «многие ко многим» — отдельными таблицами-связками. Удаление пользователя удаляет его данные (`ondelete="CASCADE"`); удаление предмета или milestone обнуляет ссылку в задаче (`SET NULL`).
+Модели пишутся на **SQLAlchemy 2.0** (декларативный стиль `Mapped[...]` / `mapped_column`), миграции — через **Alembic**. База данных — **PostgreSQL 19** (драйвер `psycopg` 3). Все таблицы имеют `id` (int, PK). Даты и время с часовым поясом хранятся как `DateTime(timezone=True)` (`timestamptz`) в UTC; JSON-поля (`focus_goals`, `unlock_rule`, `rule`, `state`) — `JSONB`. Уникальность задаётся `UniqueConstraint`, связи «многие ко многим» — отдельными таблицами-связками. Удаление пользователя удаляет его данные (`ondelete="CASCADE"`); удаление предмета или milestone обнуляет ссылку в задаче (`SET NULL`).
 
 ```text
 # users
@@ -853,7 +853,7 @@ UserWorldObject        user_id(FK), object_id(FK), found_at, state(JSON, null)
 | ORM и миграции | SQLAlchemy 2.0 + Alembic |
 | Схемы | Pydantic v2 |
 | Настройки | `pydantic-settings`, секреты в `.env` (`SECRET_KEY`, `DATABASE_URL`, `TEST_DATABASE_URL`, `ACCESS_TOKEN_EXPIRE_MINUTES`, `RESET_AFTER_DAYS`), в git только `.env.example` |
-| БД | PostgreSQL 16 во всех окружениях, драйвер `psycopg[binary]` 3. Локально — через Docker Desktop (`docker-compose.yml`) или установщик PostgreSQL для Windows. Две базы: `bloom_dev` (разработка) и `bloom_test` (только для тестов) |
+| БД | PostgreSQL 19 во всех окружениях, драйвер `psycopg[binary]` 3. Локально — через Docker Desktop (`docker-compose.yml`) или установщик PostgreSQL для Windows. Две базы: `bloom_dev` (разработка) и `bloom_test` (только для тестов) |
 | Авторизация | `PyJWT`, `passlib[bcrypt]` или `pwdlib` |
 | Шаблоны | Jinja2 |
 | Админка | SQLAdmin (`/admin`, вход только для `is_admin`) |
@@ -872,7 +872,7 @@ UserWorldObject        user_id(FK), object_id(FK), found_at, state(JSON, null)
   RESET_AFTER_DAYS=7
   ```
 
-- `docker-compose.yml` в корне: один сервис `postgres:16` с томом для данных, пользователь и пароль `bloom` только для локальной машины, порт 5432; скрипт инициализации создаёт `bloom_dev` и `bloom_test`.
+- `docker-compose.yml` в корне: один сервис `postgres:19` с томом для данных, пользователь и пароль `bloom` только для локальной машины, порт 5432; скрипт инициализации создаёт `bloom_dev` и `bloom_test`.
 - Продакшен: управляемая PostgreSQL у хостинга (Render или Railway) с ежедневными бэкапами; `DATABASE_URL` задаётся в переменных окружения хостинга.
 - Почему PostgreSQL, а не SQLite: на Render/Railway файловая система сервиса временная (файл SQLite пропадает при каждом деплое); тесты проверяют то же поведение, что будет в продакшене (оконные функции для streak, `JSONB`, `timestamptz`, ограничения); честные блокировки при одновременных запросах.
 - Демо-данные: скрипт `scripts/seed_demo.py` загружает `scripts/demo.json` (демо-пользователь, его данные, включая `ActivityDay` на 47 дней подряд, и справочники цветов, миров, декораций, сезонов, achievements, цитат, а также Starlight Valley с территориями, объектами и существами); повторный запуск не создаёт дубликатов.
@@ -983,7 +983,7 @@ bloom/
 │   ├── conftest.py
 │   └── test_access.py  test_tasks.py  test_garden.py  test_habits.py  …
 ├── media/                   # загруженные фото (не в git)
-├── docker-compose.yml       # локальный PostgreSQL 16 (bloom_dev, bloom_test)
+├── docker-compose.yml       # локальный PostgreSQL 19 (bloom_dev, bloom_test)
 ├── .env.example
 └── requirements.txt
 ```

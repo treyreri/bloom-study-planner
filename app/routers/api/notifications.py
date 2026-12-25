@@ -9,7 +9,10 @@ from app.services import notifications
 router = APIRouter(tags=["dashboard"])
 
 
-@router.get("/notifications/", response_model=Notifications,
-            summary="Колокольчик: дедлайны (скоро и просроченные), просроченные и сегодняшние задачи")  # fmt: skip
+@router.get(
+    "/notifications/",
+    response_model=Notifications,
+    summary="Колокольчик: дедлайны (скоро и просроченные), просроченные и сегодняшние задачи",
+)
 def read_notifications(user: CurrentUser, db: DbSession):
     return notifications.notifications(db, user)

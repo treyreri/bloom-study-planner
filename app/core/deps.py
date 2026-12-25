@@ -1,6 +1,6 @@
 """Shared dependencies: current user (Bearer header or cookie + CSRF) and ownership checks."""
 
-from typing import Annotated, TypeVar
+from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
@@ -68,10 +68,10 @@ def get_current_user(
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
 
-ModelT = TypeVar("ModelT", bound=Base)
 
-
-def get_owned_or_404(db: Session, model: type[ModelT], obj_id: int, user: User) -> ModelT:
+def get_owned_or_404[ModelT: Base](
+    db: Session, model: type[ModelT], obj_id: int, user: User
+) -> ModelT:
     """The object if it belongs to the user; otherwise 404, so other users' ids are not revealed."""
     obj = db.get(model, obj_id)
     if obj is None or getattr(obj, "user_id", None) != user.id:

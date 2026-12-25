@@ -760,7 +760,11 @@
     "secrets_found_one": "{{count}} secret found",
     "secrets_found_few": "{{count}} secrets found",
     "secrets_found_many": "{{count}} secrets found",
-    "secrets_found_other": "{{count}} secrets found"
+    "secrets_found_other": "{{count}} secrets found",
+    "journal_photo_entries_one": "{{count}} diary entry with a photo",
+    "journal_photo_entries_few": "{{count}} diary entries with photos",
+    "journal_photo_entries_many": "{{count}} diary entries with photos",
+    "journal_photo_entries_other": "{{count}} diary entries with photos"
   },
   "refText": {
     "Сакура": "Sakura",
@@ -856,7 +860,13 @@
     "Среди кристаллов спрятано сердце из розовых камней.": "A heart of pink stones is hidden among the crystals.",
     "Откроется позже": "Opens later",
     "Здесь пока тихо.": "It’s quiet here for now.",
-    "Снова тихо.": "Quiet again."
+    "Снова тихо.": "Quiet again.",
+    "Фоторамка": "Photo frame",
+    "Дерево воспоминаний": "Memory Tree",
+    "30 записей в дневнике": "30 diary entries",
+    "Тридцать воспоминаний в Memory Garden.": "Thirty memories in the Memory Garden.",
+    "Первое фото в дневнике": "First diary photo",
+    "Запись в Memory Garden с фотографией.": "A Memory Garden entry with a photo."
   },
   "refPatterns": [
     [

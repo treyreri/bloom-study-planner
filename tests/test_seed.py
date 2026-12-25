@@ -42,6 +42,26 @@ def test_demo_user_has_data_around_today(db):
     assert user.profile.display_name == "Алиса"
 
 
+def test_demo_photo_earns_photo_frame(db):
+    """One demo diary entry has a generated photo → «Первое фото в дневнике» and the photo frame."""
+    from app.core.config import settings
+    from app.models.journal import JournalPhoto
+    from app.models.user import User
+    from app.models.worlds import Decor, UserDecor
+    from scripts.seed_demo import DEMO_PHOTO
+
+    load_reference(db)
+    load_demo_user(db, today=TODAY)
+    load_demo_user(db, today=TODAY)  # a re-run overwrites the same file
+    paths = db.scalars(select(JournalPhoto.image_path)).all()
+    assert paths == [DEMO_PHOTO]
+    assert (settings.MEDIA_DIR / DEMO_PHOTO).read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+    user = db.scalar(select(User).where(User.username == "demo"))
+    frames = db.scalars(select(UserDecor).join(Decor).where(
+        UserDecor.user_id == user.id, Decor.code == "photo-frame")).all()  # fmt: skip
+    assert len(frames) == 1
+
+
 def test_demo_login_works(client, db):
     load_reference(db)
     load_demo_user(db, today=TODAY)

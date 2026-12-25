@@ -128,6 +128,54 @@ def test_achievement_given_once_with_reward(client, db, user_a, headers_a, refer
     assert len(shells) == 1 and shells[0].source == "achievement:journal-10"
 
 
+def earned_codes(db, user) -> set[str]:
+    return set(db.scalars(select(Achievement.code).join(UserAchievement).where(
+        UserAchievement.user_id == user.id)))  # fmt: skip
+
+
+def decor_sources(db, user, code: str) -> list[str]:
+    return list(db.scalars(select(UserDecor.source).join(Decor).where(
+        UserDecor.user_id == user.id, Decor.code == code)))  # fmt: skip
+
+
+def test_first_photo_gives_photo_frame(client, db, user_a, headers_a, reference):
+    """§3.18: the first diary entry with a photo → «Первое фото в дневнике» + photo frame."""
+    from tests.test_auth import PNG_1PX
+
+    entry = client.post(f"{API}/journal/", json={"title": "Парк"}, headers=headers_a).json()
+    assert "first-photo" not in earned_codes(db, user_a)
+    url = f"{API}/journal/{entry['id']}/photos"
+    for _ in range(2):  # the second photo gives nothing new
+        files = {"photo": ("p.png", PNG_1PX, "image/png")}
+        assert client.post(url, files=files, headers=headers_a).status_code == 201
+    db.expire_all()
+    assert "first-photo" in earned_codes(db, user_a)
+    assert decor_sources(db, user_a, "photo-frame") == ["achievement:first-photo"]
+
+
+def test_thirty_entries_give_memory_tree(db, user_a, reference):
+    """Continues pearl-shell (10) and opal-shell (20): 30 entries → the Memory Tree."""
+    db.add_all(JournalEntry(user_id=user_a.id, title=f"{i}", text="", date=date(2026, 5, 1))
+               for i in range(29))  # fmt: skip
+    db.commit()
+    assert "journal-30" not in {r["code"] for r in achievements.check(db, user_a)}
+    db.add(JournalEntry(user_id=user_a.id, title="30", text="", date=date(2026, 5, 2)))
+    db.commit()
+    assert "journal-30" in {r["code"] for r in achievements.check(db, user_a)}
+    assert decor_sources(db, user_a, "memory-tree") == ["achievement:journal-30"]
+
+
+def test_memory_decor_reference(db, reference):
+    kinds = dict(db.execute(select(Decor.code, Decor.kind).where(
+        Decor.code.in_(["photo-frame", "memory-tree"]))).all())  # fmt: skip
+    assert {code: kind.value for code, kind in kinds.items()} == {
+        "photo-frame": "memory", "memory-tree": "memory"}  # fmt: skip
+    rules = dict(db.execute(select(Achievement.code, Achievement.rule).where(
+        Achievement.code.in_(["first-photo", "journal-30"]))).all())  # fmt: skip
+    assert rules == {"first-photo": {"metric": "journal_photo_entries", "count": 1},
+                     "journal-30": {"metric": "journal_entries", "count": 30}}  # fmt: skip
+
+
 def test_client_cannot_award_itself(client, headers_a, reference):
     assert client.post(f"{API}/achievements/", json={"code": "first-goal"},
                        headers=headers_a).status_code == 405  # fmt: skip
@@ -181,9 +229,9 @@ def test_garden_progress_counters(client, db, user_a, headers_a, reference):
     body = client.get(f"{API}/garden/progress", headers=headers_a).json()
     assert body["bouquets"] == 3 and body["bouquets_by_stage"]["bloom"] == 3
     assert body["worlds_total"] == 4 and body["worlds_open"] == 2
-    assert body["decor_total"] == 10
+    assert body["decor_total"] == 12
     assert body["journal_entries"] == 1
-    assert body["achievements_total"] == 15 and body["achievements_earned"] >= 2
+    assert body["achievements_total"] == 17 and body["achievements_earned"] >= 2
     assert body["milestones_done"] == 0
     assert body["territories_total"] == 5 and body["secrets_total"] == 2
 

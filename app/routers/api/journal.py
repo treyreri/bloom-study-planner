@@ -23,7 +23,9 @@ router = APIRouter(prefix="/journal", tags=["journal"])
 tags = APIRouter(prefix="/tags", tags=["journal"])
 
 
-@router.get("/", response_model=list[JournalRead], summary="Записи (поиск, тег, год, месяц, настроение)")
+@router.get(
+    "/", response_model=list[JournalRead], summary="Записи (поиск, тег, год, месяц, настроение)"
+)
 def list_entries(user: CurrentUser, db: DbSession, filters: Annotated[JournalFilters, Depends()]):
     return journal.list_entries(db, user, filters)
 
@@ -34,7 +36,9 @@ def create_entry(data: JournalCreate, user: CurrentUser, db: DbSession):
     return journal.create_entry(db, user, data)
 
 
-@router.get("/archive", response_model=list[ArchiveMonth], summary="Число записей по годам и месяцам")
+@router.get(
+    "/archive", response_model=list[ArchiveMonth], summary="Число записей по годам и месяцам"
+)
 def archive(user: CurrentUser, db: DbSession):
     return journal.archive(db, user)
 
@@ -73,7 +77,7 @@ async def add_photo(
     entry_id: int, user: CurrentUser, db: DbSession, photo: Annotated[UploadFile, File()]
 ):
     entry = get_owned_or_404(db, JournalEntry, entry_id, user)
-    return await journal.add_photo(db, entry, photo)
+    return await journal.add_photo(db, user, entry, photo)
 
 
 @router.delete("/{entry_id}/photos/{photo_id}", status_code=status.HTTP_204_NO_CONTENT,

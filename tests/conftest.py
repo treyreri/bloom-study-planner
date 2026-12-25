@@ -47,6 +47,12 @@ def _clean_tables() -> None:
             connection.execute(table.delete())
 
 
+@pytest.fixture(autouse=True)
+def _media_in_tmp(tmp_path, monkeypatch) -> None:
+    """Uploads and the demo photo of seed_demo go to a temporary folder, never to media/."""
+    monkeypatch.setattr(settings, "MEDIA_DIR", tmp_path / "media")
+
+
 @pytest.fixture
 def db() -> Iterator[Session]:
     session = TestingSession()
@@ -55,7 +61,7 @@ def db() -> Iterator[Session]:
 
 
 @pytest.fixture
-def client(tmp_path, monkeypatch) -> Iterator[TestClient]:
+def client() -> Iterator[TestClient]:
     def override_get_db() -> Iterator[Session]:
         session = TestingSession()
         try:
@@ -63,7 +69,6 @@ def client(tmp_path, monkeypatch) -> Iterator[TestClient]:
         finally:
             session.close()
 
-    monkeypatch.setattr(settings, "MEDIA_DIR", tmp_path / "media")
     app.dependency_overrides[get_db] = override_get_db
     with TestClient(app) as test_client:
         yield test_client

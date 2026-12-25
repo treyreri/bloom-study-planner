@@ -1,6 +1,6 @@
 # Parity with the old React UI
 
-Reference: the old React/Vite frontend (`frontend/src`) running against the old Django API.
+Reference: the old React/Vite frontend (`frontend/src`) running against the old Django API (both removed after this audit; they remain in git history).
 Method: every page was screenshotted in the old app and the new app at 1280 px and 390 px
 (demo user, same day) and compared side by side. Rule from the user: the spec only adds features;
 it must not remove or restyle anything the old UI had.

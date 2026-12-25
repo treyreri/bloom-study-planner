@@ -90,7 +90,7 @@
       <div class="scene-lock" id="landing-lock" hidden><strong id="landing-lock-title"></strong><span>{{ t('landing.opensAt') }}<span id="landing-lock-hint"></span></span></div>
     </div>
     <ul class="landing-progress" aria-label="Garden Progress">
-      {% for value, img in [("3", "/static/img/flowers/sakura/bloom.svg"), ("2 / 4", "/static/img/pixel-icons/garden.svg"), ("4 / 10", "/static/img/pixel/gummy-bear.svg"), ("12", "/static/img/pixel-icons/journal.svg"), ("5", "/static/img/pixel-icons/stars.svg"), ("2 / 5", "/static/img/pixel/valley.svg")] %}
+      {% for value, img in [("3", "/static/img/flowers/sakura/bloom.svg"), ("2 / 4", "/static/img/pixel-icons/garden.svg"), ("4 / 12", "/static/img/pixel/gummy-bear.svg"), ("12", "/static/img/pixel-icons/journal.svg"), ("5", "/static/img/pixel-icons/stars.svg"), ("2 / 5", "/static/img/pixel/valley.svg")] %}
       <li><img class="sprite sprite-32" src="{{ img }}" alt="" width="32" height="32"><strong>{{ value }}</strong><span>{{ t('landing.p' ~ loop.index) }}</span></li>
       {% endfor %}
     </ul>

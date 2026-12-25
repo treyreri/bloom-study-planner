@@ -61,11 +61,8 @@ in `app/`, `alembic/`, `scripts/`, `tests/` (spec §8). Old code is removed only
   - The landing page (§6.2.1).
   - Flower stage sprites: 8 flowers, with sprout and stem shared and bud and bouquet unique to each flower.
   - Vivid module icons, the penguin, decor sprites, valley sprites, cursor PNGs and a sakura favicon.
-- **Fonts to add.** Until these are added, CSS falls back to the next font in `font-family`.
-  - `app/static/fonts/Nexa_Bold.otf`
-  - `app/static/fonts/Sibila.otf`
-  - `app/static/fonts/HarmfulCreator-Regular.ttf`
-  - Comfortaa and Nunito are loaded from the Google Fonts CDN.
+- **Fonts.** Superseded: the spec fonts (Nexa, Sibila, Harmful Creator) are not used. The official fonts
+  are the old UI's Patrick Hand, Neucha and Quicksand from Google Fonts (user decision, see PROGRESS).
 
 ## C. Data
 
@@ -78,7 +75,7 @@ database.
   field for it. The greeting falls back to `username`.
 - Flower stage codes are `sprout` / `stem` / `bud` / `bloom`, matching the sprite file names. Django used
   `seedling` / `bouquet`.
-- Files that collide with the Django ones get new names until Django is removed:
-  - `docker-compose.dev.yml` (PostgreSQL 16: `bloom_dev` and `bloom_test`)
-  - `requirements-fastapi.txt`
+- Files that collided with the Django ones had temporary names until Django was removed
+  (`docker-compose.dev.yml`, `requirements-fastapi.txt`, `docs/README_FASTAPI.md`, `docs/DEPLOY_FASTAPI.md`).
+  Done: they now have their root names and PostgreSQL is 19.
 - The dev server runs on port 8000.

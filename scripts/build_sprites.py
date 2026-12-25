@@ -14,14 +14,12 @@ Writes into app/static/img/:
 Only palette colours from spec §6.3 are used; there is no black (tests check it).
 """
 
-import shutil
 import struct
 import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 STATIC_IMG = ROOT / "app" / "static" / "img"
-OLD_IMG = ROOT / "frontend" / "src" / "img"
 
 # --- palette (spec §6.3 / §6.7) ----------------------------------------------------
 C = {
@@ -643,12 +641,8 @@ def build() -> None:
     favicon = head("sakura")
     (pixel_dir / "favicon.svg").write_text(to_svg(favicon, 9, view="-1 -1 11 11"), encoding="utf-8")
 
-    # the original icons of the old frontend, unchanged (user decision)
-    for folder in ("pixel-icons", "hearts"):
-        target = STATIC_IMG / folder
-        target.mkdir(parents=True, exist_ok=True)
-        for source in sorted((OLD_IMG / folder).glob("*.svg")):
-            shutil.copyfile(source, target / source.name)
+    # the original icons of the old frontend (img/pixel-icons, img/hearts) are kept as files in
+    # app/static/img; the old frontend is removed, so they are no longer copied here
 
 
 if __name__ == "__main__":

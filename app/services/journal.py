@@ -100,7 +100,9 @@ def delete_entry(db: Session, entry: JournalEntry) -> None:
         files.delete(path)
 
 
-async def add_photo(db: Session, entry: JournalEntry, upload: UploadFile) -> JournalPhoto:
+async def add_photo(
+    db: Session, user: User, entry: JournalEntry, upload: UploadFile
+) -> JournalPhoto:
     if len(entry.photos) >= MAX_PHOTOS:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, detail=f"Не больше {MAX_PHOTOS} фото.")
     path = await files.save_image(upload, "journal")
@@ -108,6 +110,7 @@ async def add_photo(db: Session, entry: JournalEntry, upload: UploadFile) -> Jou
     db.add(photo)
     db.commit()
     db.refresh(photo)
+    events.emit(db, user, "journal_photo")  # «Первое фото в дневнике» (photo frame)
     return photo
 
 

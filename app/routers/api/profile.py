@@ -25,6 +25,10 @@ async def update_profile(
     semester_goal: Annotated[str | None, Form(max_length=2000)] = None,
     avatar: Annotated[UploadFile | None, File(description="JPEG, PNG или WebP, до 5 МБ")] = None,
 ):
-    sent = {"display_name": display_name, "accent_color": accent_color, "semester_goal": semester_goal}
+    sent = {
+        "display_name": display_name,
+        "accent_color": accent_color,
+        "semester_goal": semester_goal,
+    }
     data = ProfileUpdate(**{key: value for key, value in sent.items() if value is not None})
     return await user_service.update_profile(db, user.profile, data, avatar)

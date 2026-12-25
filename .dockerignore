@@ -1,22 +1,21 @@
-# Backend image: only the Django project
+# Image of the FastAPI app: only app/, alembic/, scripts/ and the requirements
 .git
+.github
 .gitignore
 .venv
 venv
 env
 **/__pycache__
 *.py[cod]
+.pytest_cache
+.ruff_cache
 .env
 .env.*
-*.sqlite3
-db.sqlite3
 media
-staticfiles
-frontend
-node_modules
-nginx
 docs
+tests
 .vscode
 *.md
 Dockerfile
-docker-compose.yml
+docker-compose*.yml
+Caddyfile

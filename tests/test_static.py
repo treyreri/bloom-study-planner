@@ -10,7 +10,6 @@ from scripts.build_sprites import ICON_COLORS, C
 
 ROOT = Path(__file__).resolve().parent.parent
 STATIC = ROOT / "app" / "static" / "img"
-ORIGINAL = ROOT / "frontend" / "src" / "img" / "pixel-icons"
 ALLOWED = {c.upper() for c in list(C.values()) + list(ICON_COLORS.values())}
 COLOR_RE = re.compile(r'(?:fill|stroke)="(#[0-9A-Fa-f]{6})"')
 
@@ -67,6 +66,8 @@ SPRITES = [
     "opal-shell",
     "star-jar",
     "crystal-heart",
+    "photo-frame",
+    "memory-tree",
     "braindump",
     "wishlist",
     "goals",
@@ -85,13 +86,10 @@ def test_cursors_are_png():
         assert (STATIC / "pixel" / name).read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
 
 
-@pytest.mark.skipif(not ORIGINAL.exists(), reason="old frontend not present")
-def test_original_icons_copied_unchanged():
-    originals = sorted(ORIGINAL.glob("*.svg"))
-    assert originals
-    for src in originals:
-        copy = STATIC / "pixel-icons" / src.name
-        assert copy.read_bytes() == src.read_bytes(), src.name
+def test_original_icons_kept():
+    """The old frontend is removed; its 45 pixel icons and 3 hearts live only in app/static."""
+    assert len(list((STATIC / "pixel-icons").glob("*.svg"))) == 45
+    assert len(list((STATIC / "hearts").glob("*.svg"))) == 3
 
 
 VALLEY_TERRITORIES = [

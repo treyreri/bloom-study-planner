@@ -49,8 +49,8 @@ uvicorn smoke test on port 8000.
 - Decision: `lotus.svg` stays only as the meditation habit icon (an original icon, not a flower of the garden).
 - `app/static/css/bloom.css`: the old stylesheet with §6.3/6.7 tokens, font variables with fallbacks, pixel cursor,
   sprite sizes, 4-step growth animation, `prefers-reduced-motion`.
-- Fonts: `@font-face` + preload are emitted only for files present in `app/static/fonts/`; otherwise
-  Comfortaa / Georgia / Nunito (Google Fonts) are used.
+- Fonts (superseded, see «Final cleanup»): `@font-face` + preload were emitted only for files present in
+  `app/static/fonts/`; otherwise Comfortaa / Georgia / Nunito (Google Fonts) were used.
 - Web layer: `app/core/templates.py`, `require_user_page` → 303 to `/login/?next=` (only local paths allowed),
   `app/routers/web/pages.py`; templates `base.html`, `app.html` (sidebar + bottom bar 4 + «Ещё»), `macros/pixel.html`.
 - JS modules (`app/static/js/`): `api.js` (cookie + `X-CSRF-Token`, 401 → login), `ui.js` (toast, confetti, heart
@@ -111,8 +111,8 @@ uvicorn smoke test on port 8000.
   5 deadlines, 3 ended months (bouquets: букет, бутон, стебель) + current month, 4 tasks today, 3 habits (7-day
   water streak), timer sessions for 10 days, 3 reflections. Re-running re-creates only the demo user; a real
   user called `demo` (other email) is never deleted.
-- Decision: README for the new app is `docs/README_FASTAPI.md` (README.md collides); deploy notes in
-  `docs/DEPLOY_FASTAPI.md` (Render / Railway). `Dockerfile`, `docker-compose.yml`, `DEPLOY.md` untouched.
+- Decision (until the final cleanup): README for the new app was `docs/README_FASTAPI.md` (README.md collided);
+  deploy notes in `docs/DEPLOY_FASTAPI.md`. Now `README.md` and `DEPLOY.md`.
 - Decision: `postgres://` URLs from hosting are rewritten to `postgresql+psycopg://` in settings.
 - Tests: landing sections, 404 HTML vs API JSON, seed idempotency and safety, URL normalisation. 264 passing.
 - Spec: 6.2.1, 6.4 (loading, confetti), 6.5/6.6 (penguin, gamepad), §7 demo data, §9 stage 6.
@@ -260,8 +260,44 @@ Spec: 3.24, 4, 5.9, 5.10, 6.2 (`/valley/`, `/valley/<id>/`), 6.2.1 section 7, 6.
   runs the cycle on the throwaway `bloom_migrate_check` DB (created if missing). Do not reseed
   `bloom_dev` unless the user asks.
 
+## Final cleanup (user OK, 2026-12-25)
+- Removed: the Django apps (accounts, api, config, diary, focus, habits, planner, study), `frontend/`,
+  `nginx/`, `manage.py`, the old `Dockerfile`, `docker-compose.yml`, `DEPLOY.md`, `requirements*.txt`,
+  `.github/workflows/docker.yml`. The original pixel icons and hearts live only in `app/static/img/`
+  (`build_sprites` no longer copies them; a test checks 45 icons + 3 hearts).
+- Root names: `docker-compose.yml` (local PostgreSQL), `requirements.txt`, `README.md`, `DEPLOY.md`.
+- Fonts (user decision): Patrick Hand, Neucha and Quicksand (Google Fonts, OFL) are official; the spec
+  fonts Nexa / Sibila / Harmful Creator are not used and not expected.
+- PostgreSQL 19 (user decision, overrides spec «16»; the spec text is updated): local compose uses the
+  `pgdata19` volume mounted at `/var/lib/postgresql` (18+ layout). bloom_dev was dumped from 16 and
+  restored (1 user, 114 tasks, same Alembic revision). The old `bloom-dev_pgdata` volume is left untouched.
+- Dependencies pinned to the latest stable releases in `requirements.txt` and `[project]` of
+  `pyproject.toml` (`tests/test_requirements.py` keeps them equal). New ruff: PEP 695 type parameters
+  in `get_owned_or_404` / `check_related`, target py313.
+- CI: `.github/workflows/ci.yml` (ruff, migration check, pytest; PostgreSQL 19 service) on every push.
+- VPS: `Dockerfile` (Python 3.13, runtime deps, non-root, `alembic upgrade head` on start) and
+  `docker-compose.prod.yml`. Superseded the same day by Caddy (see below).
+- §3.18 sprites: `photo-frame` and `memory-tree` (scripts/decor_sprites.py).
+
+## Caddy, memory decor rewards, cleanup (user request, 2026-12-25)
+- VPS behind Caddy instead of nginx: `Caddyfile` (automatic HTTPS via Let's Encrypt for `MOONI_DOMAIN`,
+  placeholder `mooni.example.com`; HSTS; `/static` from `app/static` and `/media` from the shared volume
+  served by Caddy; 6 MB request limit; the rest proxied to `web:8000`). Only Caddy publishes ports
+  80/443. No email in the Caddyfile: Let's Encrypt rejects example.com contacts and Caddy works without one.
+  Tested locally as project `mooni-test` (domain localhost → Caddy's local CA, ports 8080/8443):
+  redirect, pages, Secure cookies, static and media from Caddy (no static request reached the app),
+  413 above 6 MB, seed + login; then removed (containers, volumes, images).
+- Decision (user): `photo-frame` = achievement «Первое фото в дневнике» (`first-photo`, metric
+  `journal_photo_entries` = entries with at least one photo, count 1; checked on the new
+  `journal_photo` event after a photo upload; not an activity event); `memory-tree` = «30 записей в
+  дневнике» (`journal-30`, continues journal-10 → pearl-shell and journal-20 → opal-shell). Both decors
+  are `memory` kind. Decor total is 12, achievements 17.
+- seed_demo: one demo diary entry («Первый день каникул») gets a generated pixel photo
+  (`media/journal/demo-photo.png`, fixed name, overwritten on re-run), so the demo earns the photo frame.
+  Tests now always use a temporary MEDIA_DIR (autouse fixture), seed tests included.
+- Landing demo counter «4 / 10» decor → «4 / 12» (the counters are illustrative, not the demo's numbers).
+- `.env`: the nine old Django variables removed (SECRET_KEY and TIME_ZONE kept). The six old screenshots
+  not used by the README deleted.
+
 ## Open questions (for the user)
-- Fonts missing in `app/static/fonts/`: `Nexa_Bold.otf`, `Sibila.otf`, `HarmfulCreator-Regular.ttf` (fallbacks used).
-- When the Django code may be removed: then `docker-compose.dev.yml`, `requirements-fastapi.txt`,
-  `docs/README_FASTAPI.md` can take the root names.
 - Landing headline «Сад, который растёт вместе с тобой» is kept verbatim from §6.2.1 (informal «ты», not gendered).

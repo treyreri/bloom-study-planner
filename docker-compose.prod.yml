@@ -1,0 +1,58 @@
+# Mooni on a VPS: Caddy (HTTPS) → the app → PostgreSQL 19. See DEPLOY.md.
+#   docker compose -f docker-compose.prod.yml up -d --build
+# Needs .env next to this file (SECRET_KEY, POSTGRES_PASSWORD, MOONI_DOMAIN, COOKIE_SECURE=true, ...).
+# Only Caddy publishes ports (80 and 443); the app and the database stay inside the compose network.
+
+name: mooni
+
+services:
+  db:
+    image: postgres:19
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mooni
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: mooni
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mooni -d mooni"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://mooni:${POSTGRES_PASSWORD}@db:5432/mooni
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - media:/app/media
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      MOONI_DOMAIN: ${MOONI_DOMAIN:-mooni.example.com}
+    depends_on:
+      - web
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"  # HTTP/3
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./app/static:/srv/static:ro
+      - media:/srv/media:ro
+      - caddy_data:/data      # certificates: keep this volume
+      - caddy_config:/config
+
+volumes:
+  pgdata:
+  media:
+  caddy_data:
+  caddy_config:

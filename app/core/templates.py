@@ -1,4 +1,4 @@
-"""Jinja2 templates: shared globals for every page (navigation, fonts, today's date)."""
+"""Jinja2 templates: shared globals for every page (navigation, language, today's date)."""
 
 from pathlib import Path
 

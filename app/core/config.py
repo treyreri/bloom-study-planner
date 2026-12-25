@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=BASE_DIR / ".env",
         env_file_encoding="utf-8",
-        # the shared .env still holds the Django variables (DEBUG, ...)
+        # unknown variables in .env (for example old ones) are ignored
         extra="ignore",
     )
 

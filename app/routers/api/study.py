@@ -27,6 +27,7 @@ NO_CONTENT = status.HTTP_204_NO_CONTENT
 
 # --- subjects -------------------------------------------------------------------
 
+
 @subjects.get("/", response_model=list[SubjectRead], summary="Предметы")
 def list_subjects(user: CurrentUser, db: DbSession):
     return study.list_subjects(db, user)
@@ -55,6 +56,7 @@ def delete_subject(subject_id: int, user: CurrentUser, db: DbSession):
 
 
 # --- deadlines ------------------------------------------------------------------
+
 
 @deadlines.get("/", response_model=list[DeadlineRead], summary="Дедлайны (по дате)")
 def list_deadlines(user: CurrentUser, db: DbSession):
@@ -90,6 +92,7 @@ def delete_deadline(deadline_id: int, user: CurrentUser, db: DbSession):
 
 
 # --- schedule -------------------------------------------------------------------
+
 
 @schedule.get("/", response_model=list[ScheduleSlotRead], summary="Расписание недели")
 def list_slots(user: CurrentUser, db: DbSession):

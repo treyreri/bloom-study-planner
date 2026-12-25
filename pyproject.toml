@@ -1,13 +1,42 @@
-# Tool settings for the FastAPI version of Bloom.
+# Mooni: study planner (FastAPI, spec v4.3).
+
+[project]
+name = "mooni"
+version = "1.0.0"
+requires-python = ">=3.13"
+# pinned; requirements.txt holds the same list for `pip install -r`
+dependencies = [
+    "fastapi==0.168.4",
+    "uvicorn[standard]==0.58.0",
+    "sqlalchemy==2.1.10",
+    "alembic==1.20.1",
+    "psycopg[binary]==3.3.11",
+    "pydantic==2.14.4",
+    "email-validator==2.4.0",
+    "pydantic-settings==2.16.4",
+    "pyjwt==2.15.1",
+    "pwdlib[bcrypt]==0.4.2",
+    "bcrypt==5.1.0",
+    "jinja2==3.1.6",
+    "sqladmin==0.34.0",
+    "itsdangerous==2.2.0",
+    "python-multipart==0.0.37",
+    "tzdata==2026.6",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+    "httpx==0.29.0",
+    "ruff==0.17.8",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
 
 [tool.ruff]
-target-version = "py311"
+target-version = "py313"
 line-length = 100
-# the old Django project and the React frontend are not linted here
-extend-exclude = [
-    "accounts", "api", "config", "diary", "focus", "habits", "planner", "study",
-    "frontend", "manage.py", "nginx",
-]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B"]
